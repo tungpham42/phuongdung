@@ -1,0 +1,39 @@
+body {
+  margin: 0;
+  background: #fffaf5;
+}
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.hero {
+  position: relative;
+  min-height: 460px;
+  display: flex;
+  align-items: center;
+  color: #fff;
+  background-size: cover;
+  background-position: center;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(60, 10, 5, 0.85),
+    rgba(60, 10, 5, 0.35)
+  );
+}
+.hero > div {
+  position: relative;
+}
+.section {
+  padding: 56px 0;
+}
+.dish-img {
+  height: 200px;
+  object-fit: cover;
+  width: 100%;
+}
