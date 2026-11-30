@@ -1,111 +1,130 @@
-import React from "react";
-import { Button, Card, Col, Row, Space, Tag, Typography } from "antd";
-import {
-  FireOutlined,
-  HeartOutlined,
-  CrownOutlined,
-  ArrowRightOutlined,
-} from "@ant-design/icons";
+import React, { useState } from "react";
+import { Button } from "antd";
+import { EnvironmentOutlined, PhoneOutlined, ReadOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
-import { HERO_IMAGE, dishes, formatVND } from "../data";
+import { dishes, formatVND } from "../data";
+import { SHOP } from "../shop";
+import Bowl, { ALL_TOPPINGS, Topping } from "../components/Bowl";
 import DishImage from "../components/DishImage";
+import OpenBadge from "../components/OpenBadge";
 
-const { Title, Paragraph } = Typography;
+const toppingInfo: Record<Topping, { name: string; text: string }> = {
+  bun: { name: "Bún", text: "Sợi bún trắng nằm dưới đáy tô, ngấm trọn nước lèo." },
+  gio: { name: "Giò heo", text: "Giò heo mềm sần sật, hầm cùng nồi nước lèo." },
+  bap: { name: "Bắp bò", text: "Bắp bò thái lát, thịt chọn mới mỗi sáng." },
+  cha: { name: "Chả cua", text: "Chả cua hấp thủ công, gọi thêm vào tô cũng được." },
+  huyet: { name: "Huyết", text: "Miếng huyết mềm, có sẵn trong tô đặc biệt." },
+  rau: { name: "Sả, ớt, rau", text: "Sả thơm, sa tế cay nồng và rau sống tươi." },
+};
+
+const ribbon = ["Sả thơm", "Mắm ruốc Huế", "Xương hầm 8 tiếng", "Sa tế cay nồng", "Giò heo", "Chả cua", "Rau sống mỗi sáng"];
 
 const features = [
-  {
-    icon: <FireOutlined />,
-    title: "Nước lèo đậm đà",
-    text: "Hầm xương bò, giò heo 8 tiếng cùng sả, mắm ruốc Huế.",
-  },
-  {
-    icon: <HeartOutlined />,
-    title: "Công thức gia truyền",
-    text: "Bí quyết của cô Phương Dung, giữ trọn vị cố đô.",
-  },
-  {
-    icon: <CrownOutlined />,
-    title: "Nguyên liệu tươi",
-    text: "Thịt bò, giò heo, rau sống chọn mới mỗi sáng.",
-  },
+  { title: "Nước lèo đậm đà", text: "Hầm xương bò, giò heo 8 tiếng cùng sả, mắm ruốc Huế." },
+  { title: "Công thức gia truyền", text: "Bí quyết của cô Phương Dung, giữ trọn vị cố đô." },
+  { title: "Nguyên liệu tươi", text: "Thịt bò, giò heo, rau sống chọn mới mỗi sáng." },
 ];
 
-const Home: React.FC = () => (
-  <>
-    <div
-      className="hero"
-      style={{
-        backgroundImage: `url(${HERO_IMAGE}), linear-gradient(135deg,#e67e22,#c0392b)`,
-      }}
-    >
-      <div className="container">
-        <Tag color="gold">Hương vị cố đô Huế</Tag>
-        <Title style={{ color: "#fff", marginTop: 12 }}>
-          Bún bò Huế Phương Dung
-        </Title>
-        <Paragraph style={{ color: "#fbe3d8", fontSize: 18, maxWidth: 520 }}>
-          Tô bún cay nồng, thơm mùi sả, được nấu bằng cả tâm huyết của đầu bếp
-          Phương Dung.
-        </Paragraph>
-        <Link to="/menu">
-          <Button type="primary" size="large" icon={<ArrowRightOutlined />}>
-            Xem thực đơn
-          </Button>
-        </Link>
-      </div>
-    </div>
+const Home: React.FC = () => {
+  const [active, setActive] = useState<Topping | null>(null);
+  const pick = (t: Topping) => setActive((cur) => (cur === t ? null : t));
 
-    <div className="container section">
-      <Row gutter={[24, 24]}>
-        {features.map((f) => (
-          <Col xs={24} md={8} key={f.title}>
-            <Card
-              bordered={false}
-              style={{ textAlign: "center", height: "100%" }}
-            >
-              <div style={{ fontSize: 36, color: "#c0392b" }}>{f.icon}</div>
-              <Title level={4}>{f.title}</Title>
-              <Paragraph type="secondary">{f.text}</Paragraph>
-            </Card>
-          </Col>
-        ))}
-      </Row>
-    </div>
+  return (
+    <>
+      <section className="hero">
+        <div className="container hero__grid">
+          <div className="hero__copy">
+            <OpenBadge />
+            <h1>Bún bò Huế Phương Dung</h1>
+            <p className="hero__lead">
+              Tô bún cay nồng, thơm mùi sả, được nấu bằng cả tâm huyết của đầu bếp
+              Phương Dung.
+            </p>
+            <div className="actions">
+              <Link to="/menu">
+                <Button size="large" className="btn-sun" icon={<ReadOutlined />}>Xem thực đơn</Button>
+              </Link>
+              <Button size="large" className="btn-ghost" icon={<PhoneOutlined />} href={SHOP.tel}>
+                Gọi quán
+              </Button>
+            </div>
+          </div>
 
-    <div className="container section" style={{ paddingTop: 0 }}>
-      <Title level={2} style={{ textAlign: "center" }}>
-        Món nổi bật
-      </Title>
-      <Row gutter={[24, 24]}>
-        {dishes
-          .filter((d) => d.signature)
-          .map((d) => (
-            <Col xs={24} md={12} key={d.id}>
-              <Card
-                hoverable
-                cover={
-                  <DishImage src={d.image} alt={d.name} className="dish-img" />
-                }
-              >
-                <Space
-                  style={{ justifyContent: "space-between", width: "100%" }}
-                >
-                  <Title level={4} style={{ margin: 0 }}>
-                    {d.name}
-                  </Title>
-                  <Title level={4} style={{ margin: 0, color: "#c0392b" }}>
-                    {formatVND(d.price)}
-                  </Title>
-                </Space>
-                <Paragraph type="secondary" style={{ marginTop: 8 }}>
-                  {d.description}
-                </Paragraph>
-              </Card>
-            </Col>
+          <div className="hero__bowl">
+            <div className="steam" aria-hidden="true"><i /><i /><i /></div>
+            <Bowl active={active} onPick={pick} title="Tô bún bò Huế đặc biệt nhìn từ trên xuống" />
+          </div>
+
+          <div className="picker">
+            <p className="picker__hint" aria-live="polite">
+              {active ? toppingInfo[active].text : "Trong tô đặc biệt có gì? Chạm vào từng món để xem."}
+            </p>
+            <div className="picker__chips">
+              {ALL_TOPPINGS.map((t) => (
+                <button key={t} type="button" aria-pressed={active === t} onClick={() => pick(t)}>
+                  {toppingInfo[t].name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="ribbon" aria-hidden="true">
+        <div className="ribbon__track">
+          {[0, 1].map((n) => (
+            <ul key={n}>{ribbon.map((r) => <li key={r}>{r}</li>)}</ul>
           ))}
-      </Row>
-    </div>
-  </>
-);
+        </div>
+      </div>
+
+      <section className="container section">
+        <h2>Món nổi bật</h2>
+        <div className="signatures">
+          {dishes.filter((d) => d.signature).map((d) => (
+            <Link to="/menu" className="signature" key={d.id}>
+              <DishImage dish={d} />
+              <div>
+                <h3>{d.name}</h3>
+                <p>{d.description}</p>
+                <span className="price">{formatVND(d.price)}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="broth">
+        <div className="container section">
+          <h2>Vì sao tô bún này đậm vị</h2>
+          <div className="broth__grid">
+            {features.map((f) => (
+              <div key={f.title}>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </div>
+            ))}
+          </div>
+          <Link to="/about" className="text-link">Chuyện của cô Phương Dung</Link>
+        </div>
+      </section>
+
+      <section className="container section visit">
+        <div>
+          <h2>Ghé quán ăn sáng</h2>
+          <p className="visit__hours">{SHOP.hours}</p>
+          <p>{SHOP.address}</p>
+          <p className="note">Hết nước lèo là nghỉ, nên đi sớm nhé!</p>
+        </div>
+        <div className="actions">
+          <Button type="primary" size="large" icon={<EnvironmentOutlined />} href={SHOP.map} target="_blank" rel="noreferrer">
+            Chỉ đường
+          </Button>
+          <Button size="large" icon={<PhoneOutlined />} href={SHOP.tel}>{SHOP.phone}</Button>
+        </div>
+      </section>
+    </>
+  );
+};
 
 export default Home;

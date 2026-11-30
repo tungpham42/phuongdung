@@ -1,24 +1,22 @@
 import React, { useState } from "react";
-import { FALLBACK_IMAGE } from "../data";
+import { Dish } from "../data";
+import DishArt from "./DishArt";
 
-interface Props {
-  src: string;
-  alt: string;
-  className?: string;
-  style?: React.CSSProperties;
-}
-
-const DishImage: React.FC<Props> = ({ src, alt, className, style }) => {
-  const [url, setUrl] = useState(src);
+/** Tranh minh hoạ nằm dưới; ảnh chụp chỉ phủ lên khi tải thành công. */
+const DishImage: React.FC<{ dish: Dish }> = ({ dish }) => {
+  const [state, setState] = useState<"loading" | "ok" | "failed">("loading");
   return (
-    <img
-      src={url}
-      alt={alt}
-      className={className}
-      style={style}
-      loading="lazy"
-      onError={() => setUrl(FALLBACK_IMAGE)}
-    />
+    <div className={"dish-pic" + (state === "ok" ? " has-photo" : "")}>
+      <DishArt dish={dish} />
+      {state !== "failed" && (
+        <img
+          src={dish.image}
+          alt={dish.name}
+          onLoad={() => setState("ok")}
+          onError={() => setState("failed")}
+        />
+      )}
+    </div>
   );
 };
 

@@ -15,14 +15,7 @@ export interface Dish {
 const wiki = (file: string) =>
   `https://commons.wikimedia.org/wiki/Special:FilePath/${file}?width=800`;
 
-export const HERO_IMAGE = wiki("Bún_bò_Huế.jpg");
 export const CHEF_IMAGE = wiki("Bún_bò_Huế_2.jpg");
-
-export const FALLBACK_IMAGE =
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e67e22"/><stop offset="1" stop-color="#c0392b"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><text x="400" y="270" font-size="48" fill="#fff" text-anchor="middle" font-family="sans-serif">Bún bò Huế</text></svg>`,
-  );
 
 export const dishes: Dish[] = [
   {
