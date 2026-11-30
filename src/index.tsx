@@ -3,6 +3,12 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { ConfigProvider } from "antd";
 import App from "./App";
+import "@fontsource/lobster/400.css";
+import "@fontsource/lora/400.css";
+import "@fontsource/lora/400-italic.css";
+import "@fontsource/lora/600.css";
+import "@fontsource/lora/700.css";
+import "@fontsource/sriracha/400.css";
 import "./index.css";
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
@@ -10,9 +16,11 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <ConfigProvider
       theme={{
         token: {
-          colorPrimary: "#c0392b",
-          borderRadius: 10,
-          fontFamily: "'Segoe UI', Roboto, sans-serif",
+          colorPrimary: "#a3150f",
+          colorText: "#2a0e08",
+          borderRadius: 999,
+          fontFamily: "'Lora', Georgia, serif",
+          fontSize: 16,
         },
       }}
     >

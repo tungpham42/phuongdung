@@ -1,5 +1,4 @@
-import React from "react";
-import { Layout, Menu, Typography, Space } from "antd";
+import React, { useEffect } from "react";
 import {
   HomeOutlined,
   ReadOutlined,
@@ -8,75 +7,79 @@ import {
   PhoneOutlined,
   ClockCircleOutlined,
 } from "@ant-design/icons";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { SHOP } from "../shop";
+import OpenBadge from "./OpenBadge";
 
-const { Header, Content, Footer } = Layout;
-
-const items = [
-  { key: "/", icon: <HomeOutlined />, label: <Link to="/">Trang chủ</Link> },
-  {
-    key: "/menu",
-    icon: <ReadOutlined />,
-    label: <Link to="/menu">Thực đơn</Link>,
-  },
-  {
-    key: "/about",
-    icon: <UserOutlined />,
-    label: <Link to="/about">Về Phương Dung</Link>,
-  },
+const links = [
+  { to: "/", icon: <HomeOutlined />, label: "Trang chủ", title: SHOP.name },
+  { to: "/menu", icon: <ReadOutlined />, label: "Thực đơn", title: `Thực đơn | ${SHOP.name}` },
+  { to: "/about", icon: <UserOutlined />, label: "Về Phương Dung", title: `Về Phương Dung | ${SHOP.name}` },
 ];
+
+const Nav: React.FC<{ className: string }> = ({ className }) => (
+  <nav className={className} aria-label="Điều hướng chính">
+    {links.map((l) => (
+      <NavLink key={l.to} to={l.to} end>
+        {l.icon}
+        <span>{l.label}</span>
+      </NavLink>
+    ))}
+  </nav>
+);
 
 const AppLayout: React.FC = () => {
   const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.title = links.find((l) => l.to === pathname)?.title ?? SHOP.name;
+  }, [pathname]);
+
   return (
-    <Layout style={{ minHeight: "100vh", background: "#fffaf5" }}>
-      <Header
-        style={{
-          display: "flex",
-          alignItems: "center",
-          background: "#fff",
-          borderBottom: "1px solid #f0e0d6",
-          position: "sticky",
-          top: 0,
-          zIndex: 10,
-        }}
-      >
-        <Typography.Title
-          level={4}
-          style={{
-            margin: 0,
-            marginRight: 32,
-            color: "#c0392b",
-            whiteSpace: "nowrap",
-          }}
-        >
-          Bún bò Huế Phương Dung
-        </Typography.Title>
-        <Menu
-          mode="horizontal"
-          selectedKeys={[pathname]}
-          items={items}
-          style={{ flex: 1, minWidth: 0, borderBottom: "none" }}
-        />
-      </Header>
-      <Content>
+    <>
+      <header className="site-header">
+        <div className="container site-header__row">
+          <NavLink to="/" className="brand">
+            <span className="brand__small">Bún bò Huế</span>
+            <span className="brand__name">Phương Dung</span>
+          </NavLink>
+          <Nav className="top-nav" />
+          <a className="call" href={SHOP.tel} aria-label={`Gọi quán ${SHOP.phone}`}>
+            <PhoneOutlined /> <span>{SHOP.phone}</span>
+          </a>
+        </div>
+      </header>
+
+      <main>
         <Outlet />
-      </Content>
-      <Footer
-        style={{ background: "#3c0a05", color: "#f5d5c8", textAlign: "center" }}
-      >
-        <Space direction="vertical" size={4}>
-          <span>
-            <EnvironmentOutlined /> 123 Nguyễn Trãi, Quận 1, TP. Hồ Chí Minh
-          </span>
-          <span>
-            <PhoneOutlined /> 0900 123 456 &nbsp;|&nbsp; <ClockCircleOutlined />{" "}
-            6:00 – 14:00 hằng ngày
-          </span>
-          <span>© 2026 Bún bò Huế Phương Dung</span>
-        </Space>
-      </Footer>
-    </Layout>
+      </main>
+
+      <footer className="site-footer">
+        <div className="container site-footer__grid">
+          <div>
+            <p className="site-footer__brand">Bún bò Huế Phương Dung</p>
+            <OpenBadge />
+          </div>
+          <ul>
+            <li>
+              <EnvironmentOutlined />
+              <a href={SHOP.map} target="_blank" rel="noreferrer">{SHOP.address}</a>
+            </li>
+            <li>
+              <PhoneOutlined />
+              <a href={SHOP.tel}>{SHOP.phone}</a>
+            </li>
+            <li>
+              <ClockCircleOutlined />
+              {SHOP.hours}
+            </li>
+          </ul>
+        </div>
+        <p className="container site-footer__copy">© 2026 Bún bò Huế Phương Dung</p>
+      </footer>
+
+      <Nav className="tab-bar" />
+    </>
   );
 };
 
