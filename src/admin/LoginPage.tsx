@@ -24,7 +24,7 @@ export default function LoginPage() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16 }}>
-      <Card style={{ width: 360 }}>
+      <Card style={{ width: '100%', maxWidth: 360 }}>
         <Typography.Title level={4}>Đăng nhập quản trị</Typography.Title>
         {user && !isAdmin && (
           <Alert

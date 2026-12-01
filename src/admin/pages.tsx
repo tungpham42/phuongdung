@@ -5,14 +5,14 @@ import ResourcePage, { FieldDef } from './ResourcePage';
 
 // Mirrors Dish / Category in src/data.ts
 const dishFields: FieldDef[] = [
-  { name: 'image', label: 'Hình ảnh', type: 'image', column: true },
+  { name: 'image', label: 'Hình ảnh', type: 'image', column: true, wideOnly: true },
   { name: 'name', label: 'Tên món', type: 'text', required: true, column: true },
-  { name: 'category', label: 'Danh mục', type: 'select', required: true, column: true,
+  { name: 'category', label: 'Danh mục', type: 'select', required: true, column: true, wideOnly: true,
     options: ['Bún bò', 'Đồ uống'] },
   { name: 'price', label: 'Giá (VNĐ)', type: 'number', required: true, column: true, min: 0 },
   { name: 'description', label: 'Mô tả', type: 'textarea' },
-  { name: 'signature', label: 'Món đặc trưng', type: 'switch', column: true },
-  { name: 'available', label: 'Hiển thị trên thực đơn', type: 'switch', column: true },
+  { name: 'signature', label: 'Món đặc trưng', type: 'switch', column: true, wideOnly: true },
+  { name: 'available', label: 'Hiển thị trên thực đơn', type: 'switch', column: true, wideOnly: true },
 ];
 
 export const DishesPage = () => <ResourcePage resource="dishes" title="Món ăn" fields={dishFields} sortable />;

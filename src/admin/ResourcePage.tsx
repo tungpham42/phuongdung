@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Button,
   Form,
+  Grid,
   Image,
   Input,
   InputNumber,
@@ -42,6 +43,8 @@ export interface FieldDef {
   required?: boolean;
   /** show as a table column */
   column?: boolean;
+  /** hide this column on phones and portrait tablets (it is still editable in the form) */
+  wideOnly?: boolean;
 }
 
 interface Props {
@@ -105,6 +108,7 @@ export default function ResourcePage({
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
   const reordering = useRef(false);
+  const wide = Grid.useBreakpoint().lg;
   // small distance so clicks on the handle aren't treated as drags
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -196,17 +200,18 @@ export default function ResourcePage({
 
   const columns = [
     ...(sortable
-      ? [{ key: "sort", width: 48, render: () => <DragHandle /> }]
+      ? [{ key: "sort", width: 40, render: () => <DragHandle /> }]
       : []),
     ...fields
       .filter((f) => f.column)
       .map((f) => ({
         title: f.label,
         dataIndex: f.name,
+        responsive: f.wideOnly ? ["lg" as const] : undefined,
         render: (v: any) =>
           f.type === "image" ? (
             v ? (
-              <Image src={v.url} width={56} />
+              <Image src={v.url} width={48} />
             ) : null
           ) : f.type === "switch" ? (
             v ? (
@@ -223,16 +228,17 @@ export default function ResourcePage({
     {
       title: "",
       key: "actions",
+      width: 1, // as narrow as its buttons
       render: (_: unknown, row: any) => (
-        <Space>
-          <Button size="small" onClick={() => open(row)}>
+        <Space direction={wide ? "horizontal" : "vertical"}>
+          <Button onClick={() => open(row)}>
             Sửa
           </Button>
           <Popconfirm
             title="Bạn có chắc muốn xóa mục này?"
             onConfirm={() => remove(row.id)}
           >
-            <Button size="small" danger>
+            <Button danger>
               Xóa
             </Button>
           </Popconfirm>
@@ -243,18 +249,21 @@ export default function ResourcePage({
 
   return (
     <>
-      <Space
+      <div
         style={{
-          marginBottom: 16,
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
           justifyContent: "space-between",
-          width: "100%",
+          gap: 12,
+          marginBottom: 16,
         }}
       >
         <h2 style={{ margin: 0 }}>{title}</h2>
         <Button type="primary" onClick={() => open({})}>
           Thêm
         </Button>
-      </Space>
+      </div>
       {sortable && (
         <Typography.Paragraph type="secondary">
           Kéo biểu tượng ⠿ để sắp xếp thứ tự hiển thị trên thực đơn.
@@ -279,6 +288,7 @@ export default function ResourcePage({
               components={{ body: { row: SortableRow } }}
               pagination={false} // dragging across pages isn't possible
               scroll={{ x: true }}
+              size={wide ? "middle" : "small"}
             />
           </SortableContext>
         </DndContext>
@@ -289,6 +299,7 @@ export default function ResourcePage({
           dataSource={rows}
           columns={columns}
           scroll={{ x: true }}
+          size={wide ? "middle" : "small"}
         />
       )}
       <Modal
