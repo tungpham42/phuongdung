@@ -4,7 +4,7 @@ import AppLayout from "./components/AppLayout";
 import Home from "./pages/Home";
 import Menu from "./pages/Menu";
 import About from "./pages/About";
-import { ShopProvider } from "./shop";
+import { SiteDataProvider } from "./siteData";
 
 // Admin (Firebase Auth + antd tables) is code-split so visitors never download it.
 const AdminApp = React.lazy(() => import("./admin/AdminApp"));
@@ -21,9 +21,9 @@ const App: React.FC = () => (
     />
     <Route
       element={
-        <ShopProvider>
+        <SiteDataProvider>
           <AppLayout />
-        </ShopProvider>
+        </SiteDataProvider>
       }
     >
       <Route index element={<Home />} />

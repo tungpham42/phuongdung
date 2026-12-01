@@ -2,17 +2,26 @@ import React, { useState } from "react";
 import { Button } from "antd";
 import { ReadOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
-import { CHEF_IMAGE } from "../data";
+import { useDishes, useShop } from "../siteData";
 import Bowl from "../components/Bowl";
-
-const day = [
-  { time: "3:00", title: "Nhóm bếp", text: "Ninh xương, giò heo và nấu sa tế." },
-  { time: "6:00", title: "Mở quán", text: "Phục vụ những tô bún nóng hổi." },
-  { time: "14:00", title: "Nghỉ bán", text: "Hết nước lèo là nghỉ, hẹn gặp lại ngày mai." },
-];
 
 const About: React.FC = () => {
   const [photo, setPhoto] = useState(false);
+  const { openHour, closeHour } = useShop();
+  const { data: dishes } = useDishes();
+  // Ảnh lấy từ món đặc trưng (hoặc món đầu tiên có ảnh) trong thực đơn.
+  const featured = dishes.find((d) => d.signature && d.image) ?? dishes.find((d) => d.image);
+
+  const day = [
+    { time: "3:00", title: "Nhóm bếp", text: "Ninh xương, giò heo và nấu sa tế." },
+    ...(openHour === null
+      ? []
+      : [
+          { time: `${openHour}:00`, title: "Mở quán", text: "Phục vụ những tô bún nóng hổi." },
+          { time: `${closeHour}:00`, title: "Nghỉ bán", text: "Hết nước lèo là nghỉ, hẹn gặp lại ngày mai." },
+        ]),
+  ];
+
   return (
     <>
       <section className="page-head">
@@ -30,7 +39,9 @@ const About: React.FC = () => {
           </div>
           <div className={"portrait" + (photo ? " has-photo" : "")}>
             <Bowl title="Tô bún bò Huế" />
-            <img src={CHEF_IMAGE} alt="Bún bò Huế Phương Dung" onLoad={() => setPhoto(true)} onError={(e) => (e.currentTarget.hidden = true)} />
+            {featured && (
+              <img src={featured.image} alt={featured.name} onLoad={() => setPhoto(true)} onError={(e) => (e.currentTarget.hidden = true)} />
+            )}
           </div>
         </div>
       </section>

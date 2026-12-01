@@ -8,7 +8,7 @@ const DishImage: React.FC<{ dish: Dish }> = ({ dish }) => {
   return (
     <div className={"dish-pic" + (state === "ok" ? " has-photo" : "")}>
       <DishArt dish={dish} />
-      {state !== "failed" && (
+      {dish.image && state !== "failed" && (
         <img
           src={dish.image}
           alt={dish.name}

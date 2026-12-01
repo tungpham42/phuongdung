@@ -134,6 +134,7 @@ a { color: inherit; }
 .filters__mild { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.95rem; }
 .menu { padding-top: 40px; }
 .menu > section { margin-bottom: 56px; }
+.menu > .load-state, .menu > .empty { margin-bottom: 40px; }
 .menu h2 { margin-bottom: 20px; }
 .dishes { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 48px; }
 .dish { display: flex; gap: 22px; align-items: flex-start; }
@@ -166,6 +167,9 @@ a { color: inherit; }
 .site-footer__brand { font: 2rem/1.5 var(--display); color: var(--turmeric); margin-bottom: 8px; }
 .site-footer .open-badge { background: rgba(255, 255, 255, 0.1); }
 .site-footer li { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.site-footer a { overflow-wrap: anywhere; }
+.load-state { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px; text-align: center; }
+.site-footer .load-state { color: inherit; }
 .site-footer__copy { margin-top: 32px; font-size: 0.85rem; opacity: 0.7; }
 
 @media (max-width: 960px) {

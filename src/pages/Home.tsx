@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import { Button } from "antd";
 import { EnvironmentOutlined, PhoneOutlined, ReadOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
-import { dishes, formatVND } from "../data";
-import { SHOP } from "../shop";
+import { formatVND } from "../data";
+import { useDishes, useShop } from "../siteData";
 import Bowl, { ALL_TOPPINGS, Topping } from "../components/Bowl";
 import DishImage from "../components/DishImage";
+import LoadState from "../components/LoadState";
 import OpenBadge from "../components/OpenBadge";
 
 const toppingInfo: Record<Topping, { name: string; text: string }> = {
@@ -28,6 +29,9 @@ const features = [
 const Home: React.FC = () => {
   const [active, setActive] = useState<Topping | null>(null);
   const pick = (t: Topping) => setActive((cur) => (cur === t ? null : t));
+  const shop = useShop();
+  const { data: dishes, status, retry } = useDishes();
+  const signatures = dishes.filter((d) => d.signature);
 
   return (
     <>
@@ -35,7 +39,7 @@ const Home: React.FC = () => {
         <div className="container hero__grid">
           <div className="hero__copy">
             <OpenBadge />
-            <h1>Bún bò Huế Phương Dung</h1>
+            <h1>{shop.name}</h1>
             <p className="hero__lead">
               Tô bún cay nồng, thơm mùi sả, được nấu bằng cả tâm huyết của đầu bếp
               Phương Dung.
@@ -44,9 +48,11 @@ const Home: React.FC = () => {
               <Link to="/menu">
                 <Button size="large" className="btn-sun" icon={<ReadOutlined />}>Xem thực đơn</Button>
               </Link>
-              <Button size="large" className="btn-ghost" icon={<PhoneOutlined />} href={SHOP.tel}>
-                Gọi quán
-              </Button>
+              {shop.phone && (
+                <Button size="large" className="btn-ghost" icon={<PhoneOutlined />} href={shop.tel}>
+                  Gọi quán
+                </Button>
+              )}
             </div>
           </div>
 
@@ -78,21 +84,24 @@ const Home: React.FC = () => {
         </div>
       </div>
 
-      <section className="container section">
-        <h2>Món nổi bật</h2>
-        <div className="signatures">
-          {dishes.filter((d) => d.signature).map((d) => (
-            <Link to="/menu" className="signature" key={d.id}>
-              <DishImage dish={d} />
-              <div>
-                <h3>{d.name}</h3>
-                <p>{d.description}</p>
-                <span className="price">{formatVND(d.price)}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {(status !== "ready" || signatures.length > 0) && (
+        <section className="container section">
+          <h2>Món nổi bật</h2>
+          <LoadState status={status} retry={retry} error="Chưa tải được các món nổi bật." />
+          <div className="signatures">
+            {signatures.map((d) => (
+              <Link to="/menu" className="signature" key={d.id}>
+                <DishImage dish={d} />
+                <div>
+                  <h3>{d.name}</h3>
+                  <p>{d.description}</p>
+                  <span className="price">{formatVND(d.price)}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="broth">
         <div className="container section">
@@ -112,15 +121,19 @@ const Home: React.FC = () => {
       <section className="container section visit">
         <div>
           <h2>Ghé quán ăn sáng</h2>
-          <p className="visit__hours">{SHOP.hours}</p>
-          <p>{SHOP.address}</p>
+          {shop.hours && <p className="visit__hours">{shop.hours}</p>}
+          {shop.address && <p>{shop.address}</p>}
           <p className="note">Hết nước lèo là nghỉ, nên đi sớm nhé!</p>
         </div>
         <div className="actions">
-          <Button type="primary" size="large" icon={<EnvironmentOutlined />} href={SHOP.map} target="_blank" rel="noreferrer">
-            Chỉ đường
-          </Button>
-          <Button size="large" icon={<PhoneOutlined />} href={SHOP.tel}>{SHOP.phone}</Button>
+          {shop.address && (
+            <Button type="primary" size="large" icon={<EnvironmentOutlined />} href={shop.map} target="_blank" rel="noreferrer">
+              Chỉ đường
+            </Button>
+          )}
+          {shop.phone && (
+            <Button size="large" icon={<PhoneOutlined />} href={shop.tel}>{shop.phone}</Button>
+          )}
         </div>
       </section>
     </>

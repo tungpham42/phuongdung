@@ -1,67 +1,72 @@
-import { createContext, createElement, ReactNode, useContext, useEffect, useState } from "react";
-import { doc, getDoc } from "firebase/firestore";
-import { firestore } from "./firebase";
+/** Shop & contact info, read from the Firestore document site/shop (edited at /admin/shop). */
 
-// Default / fallback values. The admin panel (Firestore site/shop) overrides these.
-export const SHOP = {
-  name: "Bún bò Huế Phương Dung",
-  address: "123 Nguyễn Trãi, Quận 1, TP. Hồ Chí Minh",
-  phone: "0900 123 456",
-  tel: "tel:0900123456",
-  hours: "6:00 – 14:00 hằng ngày",
-  openHour: 6,
-  closeHour: 14,
-  map:
-    "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent("123 Nguyễn Trãi, Quận 1, TP. Hồ Chí Minh"),
+/** Brand name shown until Firestore answers, or if no name has been saved. */
+export const BRAND = "Bún bò Huế Phương Dung";
+
+export type SocialKind = "zalo" | "facebook" | "instagram" | "tiktok";
+
+export interface Shop {
+  name: string;
+  address: string;
+  phone: string;
+  /** Opening hours as displayed to visitors. */
+  hours: string;
+  /** null when no valid opening hours are saved. */
+  openHour: number | null;
+  closeHour: number | null;
+  email: string;
+  /** Derived links; empty when the source field is empty. */
+  tel: string;
+  map: string;
+  socials: { kind: SocialKind; label: string; url: string }[];
+}
+
+const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+
+const hour = (v: unknown) =>
+  typeof v === "number" && v >= 0 && v <= 24 ? v : null;
+
+const SOCIALS: { kind: SocialKind; label: string; base: string }[] = [
+  { kind: "zalo", label: "Zalo", base: "https://zalo.me/" },
+  { kind: "facebook", label: "Facebook", base: "https://www.facebook.com/" },
+  { kind: "instagram", label: "Instagram", base: "https://www.instagram.com/" },
+  { kind: "tiktok", label: "TikTok", base: "https://www.tiktok.com/@" },
+];
+
+/** Accepts a full link, a link without https://, a handle, or (Zalo) a phone number. */
+const socialUrl = (kind: SocialKind, base: string, value: string) => {
+  if (/^https?:\/\//i.test(value)) return value;
+  if (/^(www\.)?[\w-]+\.(com|me|vn)\//i.test(value)) return "https://" + value;
+  const handle = kind === "zalo" ? value.replace(/[^\d]/g, "") : value.replace(/^@/, "");
+  return handle ? base + encodeURIComponent(handle) : "";
 };
 
-export type Shop = typeof SHOP & {
-  email?: string;
-  zalo?: string;
-  facebook?: string;
-  instagram?: string;
-  tiktok?: string;
-};
-
-/** Merge Firestore values over the defaults and re-derive tel + map link. */
-export const buildShop = (remote: Partial<Shop> = {}): Shop => {
-  const m = { ...SHOP, ...remote };
+export const buildShop = (remote: Record<string, unknown> = {}): Shop => {
+  const address = text(remote.address);
+  const phone = text(remote.phone);
+  let openHour = hour(remote.openHour);
+  let closeHour = hour(remote.closeHour);
+  if (openHour === null || closeHour === null || openHour === closeHour) {
+    openHour = closeHour = null;
+  }
   return {
-    ...m,
-    tel: "tel:" + m.phone.replace(/[^\d+]/g, ""),
-    map: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(m.address),
+    name: text(remote.name) || BRAND,
+    address,
+    phone,
+    hours:
+      text(remote.hours) ||
+      (openHour === null ? "" : `${openHour}:00 – ${closeHour}:00`),
+    openHour,
+    closeHour,
+    email: text(remote.email),
+    tel: phone ? "tel:" + phone.replace(/[^\d+]/g, "") : "",
+    map: address
+      ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address)
+      : "",
+    socials: SOCIALS.map(({ kind, label, base }) => ({
+      kind,
+      label,
+      url: socialUrl(kind, base, text(remote[kind])),
+    })).filter((s) => s.url),
   };
-};
-
-const ShopContext = createContext<Shop>(buildShop());
-
-/** Use this in components instead of importing SHOP directly. */
-export const useShop = () => useContext(ShopContext);
-
-export const ShopProvider = ({ children }: { children: ReactNode }) => {
-  const [shop, setShop] = useState<Shop>(buildShop());
-  useEffect(() => {
-    getDoc(doc(firestore, "site", "shop"))
-      .then((s) => s.exists() && setShop(buildShop(s.data() as Partial<Shop>)))
-      .catch(() => {});
-  }, []);
-  return createElement(ShopContext.Provider, { value: shop }, children);
-};
-
-// Giờ hiện tại tại Việt Nam, không phụ thuộc múi giờ của máy khách.
-const vnHour = () => (new Date().getUTCHours() + 7) % 24;
-
-export const useOpenNow = () => {
-  const shop = useShop();
-  const [hour, setHour] = useState(vnHour);
-  useEffect(() => {
-    const t = window.setInterval(() => setHour(vnHour()), 30000);
-    return () => window.clearInterval(t);
-  }, []);
-  const open = hour >= shop.openHour && hour < shop.closeHour;
-  const label = open
-    ? `Đang mở cửa, đến ${shop.closeHour}:00`
-    : `Đã nghỉ, mở lại ${shop.openHour}:00 ${hour < shop.openHour ? "hôm nay" : "ngày mai"}`;
-  return { open, label };
 };

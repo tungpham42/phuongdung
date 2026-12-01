@@ -2,11 +2,10 @@ import React from "react";
 import { FireFilled, StarFilled, PhoneOutlined } from "@ant-design/icons";
 import { Button, Switch } from "antd";
 import { useSearchParams } from "react-router-dom";
-import { Category, Dish, dishes, formatVND } from "../data";
-import { SHOP } from "../shop";
+import { CATEGORIES, Dish, formatVND } from "../data";
+import { useDishes, useShop } from "../siteData";
 import DishImage from "../components/DishImage";
-
-const categories: Category[] = ["Bún bò", "Ăn kèm", "Đồ uống"];
+import LoadState from "../components/LoadState";
 
 const DishRow: React.FC<{ d: Dish }> = ({ d }) => (
   <li className="dish">
@@ -17,7 +16,7 @@ const DishRow: React.FC<{ d: Dish }> = ({ d }) => (
         <span className="dish__leader" aria-hidden="true" />
         <span className="price">{formatVND(d.price)}</span>
       </div>
-      <p>{d.description}</p>
+      {d.description && <p>{d.description}</p>}
       {(d.signature || d.spicy) && (
         <div className="marks">
           {d.signature && <span className="mark mark--star"><StarFilled /> Đặc trưng</span>}
@@ -29,9 +28,11 @@ const DishRow: React.FC<{ d: Dish }> = ({ d }) => (
 );
 
 const Menu: React.FC = () => {
+  const shop = useShop();
+  const { data: dishes, status, retry } = useDishes();
   // Bộ lọc nằm trên URL để chia sẻ được và giữ nguyên khi tải lại trang.
   const [params, setParams] = useSearchParams();
-  const filter = categories.find((c) => c === params.get("loai"));
+  const filter = CATEGORIES.find((c) => c === params.get("loai"));
   const mild = params.get("cay") === "khong";
 
   const update = (key: string, value?: string) => {
@@ -42,9 +43,11 @@ const Menu: React.FC = () => {
   };
 
   const visible = dishes.filter((d) => !mild || !d.spicy);
-  const groups = (filter ? [filter] : categories).map((c) => ({
+  // Khi xem tất cả, ẩn những mục chưa có món nào.
+  const groups = (filter ? [filter] : CATEGORIES.filter((c) => dishes.some((d) => d.category === c))).map((c) => ({
     name: c,
     list: visible.filter((d) => d.category === c),
+    total: dishes.filter((d) => d.category === c).length,
   }));
 
   return (
@@ -52,17 +55,22 @@ const Menu: React.FC = () => {
       <section className="page-head">
         <div className="container">
           <h1>Thực đơn</h1>
-          <p>Nấu mới mỗi sáng, bán từ {SHOP.openHour}:00 đến {SHOP.closeHour}:00.</p>
+          <p>
+            Nấu mới mỗi sáng
+            {shop.openHour !== null && `, bán từ ${shop.openHour}:00 đến ${shop.closeHour}:00`}.
+          </p>
         </div>
       </section>
 
       <div className="filters">
         <div className="container filters__row">
           <div className="filters__tabs" role="group" aria-label="Loại món">
-            {[undefined, ...categories].map((c) => (
+            {[undefined, ...CATEGORIES].map((c) => (
               <button key={c ?? "all"} type="button" aria-pressed={filter === c} onClick={() => update("loai", c)}>
                 {c ?? "Tất cả"}
-                <small>{c ? visible.filter((d) => d.category === c).length : visible.length}</small>
+                {status === "ready" && (
+                  <small>{c ? visible.filter((d) => d.category === c).length : visible.length}</small>
+                )}
               </button>
             ))}
           </div>
@@ -74,7 +82,11 @@ const Menu: React.FC = () => {
       </div>
 
       <div className="container section menu">
-        {groups.map((g) => (
+        <LoadState status={status} retry={retry} error="Chưa tải được thực đơn. Vui lòng kiểm tra kết nối mạng." />
+        {status === "ready" && !dishes.length && (
+          <p className="empty">Quán đang cập nhật thực đơn, bạn quay lại sau nhé.</p>
+        )}
+        {status === "ready" && groups.map((g) => (
           <section key={g.name}>
             <h2>{g.name}</h2>
             {g.list.length ? (
@@ -83,17 +95,21 @@ const Menu: React.FC = () => {
               </ul>
             ) : (
               <p className="empty">
-                Các món trong mục này đều cay. Tắt “Chỉ món không cay” để xem.
+                {g.total
+                  ? "Các món trong mục này đều cay. Tắt “Chỉ món không cay” để xem."
+                  : "Mục này chưa có món nào."}
               </p>
             )}
           </section>
         ))}
-        <div className="order">
-          <p>Muốn hỏi quán còn món không?</p>
-          <Button type="primary" size="large" icon={<PhoneOutlined />} href={SHOP.tel}>
-            Gọi {SHOP.phone}
-          </Button>
-        </div>
+        {shop.phone && (
+          <div className="order">
+            <p>Muốn hỏi quán còn món không?</p>
+            <Button type="primary" size="large" icon={<PhoneOutlined />} href={shop.tel}>
+              Gọi {shop.phone}
+            </Button>
+          </div>
+        )}
       </div>
     </>
   );

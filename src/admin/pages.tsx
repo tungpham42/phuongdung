@@ -19,7 +19,7 @@ const dishFields: FieldDef[] = [
 
 export const DishesPage = () => <ResourcePage resource="dishes" title="Món ăn" fields={dishFields} />;
 
-// Mirrors SHOP in src/shop.ts (tel + map link are derived from phone + address)
+// Mirrors Shop in src/shop.ts (tel + map link are derived from phone + address)
 const shopFields: { name: string; label: string; hours?: boolean; help?: string }[] = [
   { name: 'name', label: 'Tên quán' },
   { name: 'address', label: 'Địa chỉ', help: 'Liên kết Google Maps được tạo từ địa chỉ này.' },

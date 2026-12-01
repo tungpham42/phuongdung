@@ -4,6 +4,12 @@ CRA + TypeScript + Ant Design + react-router-dom + @ant-design/icons
     npm install
     npm start
 
-Images: edit src/data.ts. Put your own photos in public/images/ and use paths like "/images/bun-bo.jpg".
-Until a photo loads, each dish shows an illustration (src/components/DishArt.tsx).
-Fonts (self-hosted): Lobster, Lora, Sriracha. Shop details: src/shop.ts.
+## Content
+The menu, dish photos, and shop/contact details come from Firestore and are edited at `/admin`:
+
+- `dishes` collection: name, description, category, price, spicy, signature, available, order, image
+- `site/shop` document: name, address, phone, hours, openHour, closeHour, email, zalo, facebook, instagram, tiktok
+
+The site needs the `REACT_APP_FIREBASE_*` variables (see `.env.example`) at build time.
+Empty contact fields are hidden. A dish without a photo shows an illustration (src/components/DishArt.tsx).
+Fonts (self-hosted): Lobster, Lora, Sriracha.

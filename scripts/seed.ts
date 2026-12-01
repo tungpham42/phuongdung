@@ -1,12 +1,12 @@
-// One-off import of src/data.ts + src/shop.ts into Firestore.
+// One-off import of scripts/seed-data.ts into an empty Firestore.
+// WARNING: re-running overwrites dishes 1-8 and the shop info edited in /admin.
 //   Option A (Netlify injects the site's env vars):
 //     npx netlify dev:exec npx tsx scripts/seed.ts
 //   Option B: put FIREBASE_* in .env.local, then: npx tsx scripts/seed.ts
 import * as dotenv from "dotenv";
 import { cert, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { dishes } from "../src/data";
-import { SHOP } from "../src/shop";
+import { dishes, shop } from "./seed-data";
 
 dotenv.config({ path: ".env.local" });
 
@@ -32,7 +32,6 @@ const db = getFirestore();
       image: { url: image, publicId: "" }, // existing Wikimedia URLs; no Cloudinary asset yet
     });
   });
-  const { tel, map, ...shop } = SHOP; // tel + map are derived on the client
   batch.set(db.collection("site").doc("shop"), shop);
   await batch.commit();
   console.log(`Seeded ${dishes.length} dishes + shop info.`);

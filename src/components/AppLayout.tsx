@@ -3,18 +3,18 @@ import {
   HomeOutlined,
   ReadOutlined,
   UserOutlined,
-  EnvironmentOutlined,
   PhoneOutlined,
-  ClockCircleOutlined,
 } from "@ant-design/icons";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { SHOP } from "../shop";
+import { useShop, useShopResource } from "../siteData";
+import ContactList from "./ContactList";
+import LoadState from "./LoadState";
 import OpenBadge from "./OpenBadge";
 
 const links = [
-  { to: "/", icon: <HomeOutlined />, label: "Trang chủ", title: SHOP.name },
-  { to: "/menu", icon: <ReadOutlined />, label: "Thực đơn", title: `Thực đơn | ${SHOP.name}` },
-  { to: "/about", icon: <UserOutlined />, label: "Về Phương Dung", title: `Về Phương Dung | ${SHOP.name}` },
+  { to: "/", icon: <HomeOutlined />, label: "Trang chủ", title: "" },
+  { to: "/menu", icon: <ReadOutlined />, label: "Thực đơn", title: "Thực đơn" },
+  { to: "/about", icon: <UserOutlined />, label: "Về Phương Dung", title: "Về Phương Dung" },
 ];
 
 const Nav: React.FC<{ className: string }> = ({ className }) => (
@@ -30,23 +30,35 @@ const Nav: React.FC<{ className: string }> = ({ className }) => (
 
 const AppLayout: React.FC = () => {
   const { pathname } = useLocation();
+  const shop = useShop();
+  const { status, retry } = useShopResource();
+  // "Bún bò Huế Phương Dung" is shown on two lines; other names stay on one.
+  const prefix = "Bún bò Huế ";
+  const twoLines = shop.name.startsWith(prefix);
+
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = links.find((l) => l.to === pathname)?.title ?? SHOP.name;
   }, [pathname]);
+
+  useEffect(() => {
+    const page = links.find((l) => l.to === pathname)?.title;
+    document.title = page ? `${page} | ${shop.name}` : shop.name;
+  }, [pathname, shop.name]);
 
   return (
     <>
       <header className="site-header">
         <div className="container site-header__row">
           <NavLink to="/" className="brand">
-            <span className="brand__small">Bún bò Huế</span>
-            <span className="brand__name">Phương Dung</span>
+            {twoLines && <span className="brand__small">{prefix.trim()}</span>}
+            <span className="brand__name">{twoLines ? shop.name.slice(prefix.length) : shop.name}</span>
           </NavLink>
           <Nav className="top-nav" />
-          <a className="call" href={SHOP.tel} aria-label={`Gọi quán ${SHOP.phone}`}>
-            <PhoneOutlined /> <span>{SHOP.phone}</span>
-          </a>
+          {shop.phone && (
+            <a className="call" href={shop.tel} aria-label={`Gọi quán ${shop.phone}`}>
+              <PhoneOutlined /> <span>{shop.phone}</span>
+            </a>
+          )}
         </div>
       </header>
 
@@ -57,25 +69,16 @@ const AppLayout: React.FC = () => {
       <footer className="site-footer">
         <div className="container site-footer__grid">
           <div>
-            <p className="site-footer__brand">Bún bò Huế Phương Dung</p>
+            <p className="site-footer__brand">{shop.name}</p>
             <OpenBadge />
           </div>
-          <ul>
-            <li>
-              <EnvironmentOutlined />
-              <a href={SHOP.map} target="_blank" rel="noreferrer">{SHOP.address}</a>
-            </li>
-            <li>
-              <PhoneOutlined />
-              <a href={SHOP.tel}>{SHOP.phone}</a>
-            </li>
-            <li>
-              <ClockCircleOutlined />
-              {SHOP.hours}
-            </li>
-          </ul>
+          {status === "ready" ? (
+            <ContactList />
+          ) : (
+            <LoadState status={status} retry={retry} error="Chưa tải được thông tin liên hệ." />
+          )}
         </div>
-        <p className="container site-footer__copy">© 2026 Bún bò Huế Phương Dung</p>
+        <p className="container site-footer__copy">© {new Date().getFullYear()} {shop.name}</p>
       </footer>
 
       <Nav className="tab-bar" />

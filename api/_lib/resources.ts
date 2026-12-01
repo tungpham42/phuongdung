@@ -30,7 +30,7 @@ export const resources: Record<string, ResourceConfig> = {
   },
 };
 
-/** Single document site/shop — mirrors SHOP in src/shop.ts (tel + map are derived on the client). */
+/** Single document site/shop — mirrors Shop in src/shop.ts (tel + map are derived on the client). */
 export const shopConfig: ResourceConfig = {
   collection: 'site',
   fields: {

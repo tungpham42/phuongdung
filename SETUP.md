@@ -4,21 +4,17 @@
     npm i firebase firebase-admin cloudinary
     npm i -D @vercel/node dotenv tsx
 
-## 2. Copy files
-Unzip over the repo root. This REPLACES `src/App.tsx`, `src/shop.ts`, `src/data.ts` (only change: `id: number | string`) and `vercel.json` (merge if yours has more).
+## 2. Data
+The public site reads everything from Firestore (`dishes` and `site/shop`); there is no built-in fallback.
+For a new, empty project, seed it once (step 3).
 
-## 3. Switch components to live data
-    grep -rn "SHOP\b" src       # in components: const shop = useShop();  (import from "../shop")  -> shop.name, shop.tel, ...
-    grep -rn "dishes" src       # in components: const dishes = useDishes();  (import from "../hooks/useDishes")
-`SHOP` / `dishes` stay exported as the fallback, so nothing breaks while you migrate.
-
-## 4. Firebase
+## 3. Firebase
 - Authentication → enable Email/Password, create your admin user.
 - Firestore → create DB, deploy `firestore.rules` (`firebase deploy --only firestore:rules`).
 - Project settings → Service accounts → generate key → FIREBASE_* env vars.
 - `vercel env pull .env.local && node scripts/set-admin.js you@example.com`, then sign in again.
-- Import your current menu + shop info: `npx tsx scripts/seed.ts`
+- Empty database only: load sample data with `npx tsx scripts/seed.ts`, then edit it at `/admin`. Re-running overwrites those entries.
 
-## 5. Cloudinary + Vercel
+## 4. Cloudinary + Vercel
 Put every variable from `.env.example` into Vercel → Settings → Environment Variables. Develop with `vercel dev` (plain `npm start` has no /api).
 Admin lives at `/admin`.

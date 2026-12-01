@@ -1,13 +1,6 @@
 import React from "react";
 import { Dish } from "../data";
-import Bowl, { Topping } from "./Bowl";
-
-const bowls: Record<number, Topping[]> = {
-  1: ["bun", "gio", "bap", "cha", "huyet", "rau"],
-  2: ["bun", "bap", "rau"],
-  3: ["bun", "gio", "rau"],
-  4: ["bun", "bap", "rau"],
-};
+import Bowl from "./Bowl";
 
 const Plate: React.FC<{ title: string; children: React.ReactNode }> = ({
   title,
@@ -18,17 +11,12 @@ const Plate: React.FC<{ title: string; children: React.ReactNode }> = ({
   </svg>
 );
 
-const Glass: React.FC<{
-  title: string;
-  drink: string;
-  deep: string;
-  fruit?: boolean;
-}> = ({ title, drink, deep, fruit }) => (
+const Glass: React.FC<{ title: string }> = ({ title }) => (
   <Plate title={title}>
     <circle cx="230" cy="230" r="222" fill="#fffaf0" />
     <circle cx="230" cy="230" r="194" fill="#dfeee9" />
-    <circle cx="230" cy="230" r="172" fill={deep} />
-    <circle cx="222" cy="220" r="146" fill={drink} />
+    <circle cx="230" cy="230" r="172" fill="#b8660a" />
+    <circle cx="222" cy="220" r="146" fill="#f2a51d" />
     {[
       [165, 170, -20],
       [285, 200, 25],
@@ -48,42 +36,27 @@ const Glass: React.FC<{
         strokeWidth="4"
       />
     ))}
-    {fruit
-      ? [
-          [300, 300, 46],
-          [150, 270, 34],
-          [250, 135, 30],
-        ].map(([x, y, r]) => (
-          <g key={x}>
-            <circle cx={x} cy={y} r={r} fill="#f28a0f" />
-            <circle cx={x} cy={y} r={r - 7} fill="#ffd25a" />
-            <path
-              d={`M${x - r + 9} ${y}H${x + r - 9}M${x} ${y - r + 9}V${y + r - 9}`}
-              stroke="#fff3c4"
-              strokeWidth="4"
-            />
-          </g>
-        ))
-      : [
-          [292, 290, -35],
-          [150, 260, 40],
-          [260, 140, 5],
-        ].map(([x, y, a]) => (
-          <path
-            key={x}
-            transform={`translate(${x} ${y}) rotate(${a})`}
-            d="M-46 0C-20-34 24-30 50 0C22 30-20 34-46 0Z"
-            fill="#4c7f2b"
-          />
-        ))}
+    {[
+      [300, 300, 46],
+      [150, 270, 34],
+      [250, 135, 30],
+    ].map(([x, y, r]) => (
+      <g key={x}>
+        <circle cx={x} cy={y} r={r} fill="#f28a0f" />
+        <circle cx={x} cy={y} r={r - 7} fill="#ffd25a" />
+        <path
+          d={`M${x - r + 9} ${y}H${x + r - 9}M${x} ${y - r + 9}V${y + r - 9}`}
+          stroke="#fff3c4"
+          strokeWidth="4"
+        />
+      </g>
+    ))}
   </Plate>
 );
 
-/** Tranh minh hoạ cho từng món, hiện khi chưa có ảnh chụp. */
+/** Tranh minh hoạ theo danh mục, hiện khi món chưa có ảnh chụp. */
 const DishArt: React.FC<{ dish: Dish }> = ({ dish }) => {
-  if (bowls[dish.id])
-    return <Bowl toppings={bowls[dish.id]} title={dish.name} />;
-  if (dish.id === 5)
+  if (dish.category === "Ăn kèm")
     return (
       <Plate title={dish.name}>
         <circle cx="230" cy="230" r="222" fill="#fffaf0" />
@@ -117,38 +90,8 @@ const DishArt: React.FC<{ dish: Dish }> = ({ dish }) => {
         ))}
       </Plate>
     );
-  if (dish.id === 6)
-    return (
-      <Plate title={dish.name}>
-        <circle cx="230" cy="230" r="222" fill="#7a2415" />
-        {[
-          [230, 100],
-          [343, 165],
-          [343, 295],
-          [230, 360],
-          [117, 295],
-          [117, 165],
-          [230, 230],
-        ].map(([x, y]) => (
-          <g key={`${x}-${y}`}>
-            <circle cx={x} cy={y} r="62" fill="#fffaf0" />
-            <circle cx={x} cy={y} r="49" fill="#f1e7d2" />
-            <circle cx={x} cy={y} r="25" fill="#ee7b2b" />
-            <path
-              d={`M${x - 12} ${y - 6}l9 6M${x + 5} ${y + 9}l10-5M${x - 5} ${y + 13}l4-8`}
-              stroke="#ffd08a"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-            <circle cx={x + 8} cy={y - 10} r="7" fill="#4f8a2a" />
-          </g>
-        ))}
-      </Plate>
-    );
-  if (dish.id === 7)
-    return <Glass title={dish.name} drink="#f2a51d" deep="#b8660a" fruit />;
-  if (dish.id === 8)
-    return <Glass title={dish.name} drink="#7a3313" deep="#3f1606" />;
+  if (dish.category === "Đồ uống")
+    return <Glass title={dish.name} />;
   return <Bowl title={dish.name} />;
 };
 
