@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Button,
   Form,
@@ -11,10 +11,26 @@ import {
   Space,
   Switch,
   Table,
+  Typography,
   message,
 } from "antd";
 import { crud } from "./api";
 import ImageUpload from "./ImageUpload";
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
+import { DragHandle, SortableRow } from "./SortableRow";
 
 export interface FieldDef {
   name: string;
@@ -32,7 +48,13 @@ interface Props {
   resource: string;
   title: string;
   fields: FieldDef[];
+  /** enable drag-and-drop ordering, persisted in `orderField` */
+  sortable?: boolean;
+  orderField?: string;
 }
+
+const byOrder = (field: string) => (a: any, b: any) =>
+  (a[field] ?? 0) - (b[field] ?? 0);
 
 export function FieldInput({
   f,
@@ -69,24 +91,36 @@ export function FieldInput({
 }
 
 /** One generic list + create/edit modal, driven entirely by `fields`. */
-export default function ResourcePage({ resource, title, fields }: Props) {
+export default function ResourcePage({
+  resource,
+  title,
+  fields,
+  sortable = false,
+  orderField = "order",
+}: Props) {
   const api = crud(resource);
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<any | null>(null); // {} = new
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
+  const reordering = useRef(false);
+  // small distance so clicks on the handle aren't treated as drags
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      setRows(await crud(resource).list());
+      const data = await crud(resource).list();
+      setRows(sortable ? [...data].sort(byOrder(orderField)) : data);
     } catch (e) {
       message.error((e as Error).message);
     } finally {
       setLoading(false);
     }
-  }, [resource]);
+  }, [resource, sortable, orderField]);
 
   useEffect(() => {
     load();
@@ -102,8 +136,16 @@ export default function ResourcePage({ resource, title, fields }: Props) {
     const values = await form.validateFields();
     setSaving(true);
     try {
-      if (editing?.id) await api.update(editing.id, values);
-      else await api.create(values);
+      if (editing?.id) {
+        // keep fields that aren't in the form (e.g. the sort order)
+        const { id, ...existing } = editing;
+        await api.update(id, { ...existing, ...values });
+      } else {
+        // new rows go to the end of the list
+        await api.create(
+          sortable ? { ...values, [orderField]: rows.length } : values,
+        );
+      }
       message.success("Đã lưu");
       setEditing(null);
       load();
@@ -124,7 +166,38 @@ export default function ResourcePage({ resource, title, fields }: Props) {
     }
   };
 
+  const onDragEnd = async ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id || reordering.current) return;
+    const from = rows.findIndex((r) => r.id === active.id);
+    const to = rows.findIndex((r) => r.id === over.id);
+    if (from < 0 || to < 0) return;
+
+    const next = arrayMove(rows, from, to).map((r, i) => ({
+      ...r,
+      [orderField]: i,
+    }));
+    const previous = new Map(rows.map((r) => [r.id, r[orderField]]));
+    const changed = next.filter((r) => previous.get(r.id) !== r[orderField]);
+
+    setRows(next); // optimistic
+    reordering.current = true;
+    try {
+      await Promise.all(
+        changed.map(({ id, ...data }) => api.update(id, data)),
+      );
+      message.success("Đã cập nhật thứ tự");
+    } catch (e) {
+      message.error((e as Error).message);
+      load(); // roll back to the server's order
+    } finally {
+      reordering.current = false;
+    }
+  };
+
   const columns = [
+    ...(sortable
+      ? [{ key: "sort", width: 48, render: () => <DragHandle /> }]
+      : []),
     ...fields
       .filter((f) => f.column)
       .map((f) => ({
@@ -182,13 +255,42 @@ export default function ResourcePage({ resource, title, fields }: Props) {
           Thêm
         </Button>
       </Space>
-      <Table
-        rowKey="id"
-        loading={loading}
-        dataSource={rows}
-        columns={columns}
-        scroll={{ x: true }}
-      />
+      {sortable && (
+        <Typography.Paragraph type="secondary">
+          Kéo biểu tượng ⠿ để sắp xếp thứ tự hiển thị trên thực đơn.
+        </Typography.Paragraph>
+      )}
+      {sortable ? (
+        <DndContext
+          sensors={sensors}
+          modifiers={[restrictToVerticalAxis]}
+          collisionDetection={closestCenter}
+          onDragEnd={onDragEnd}
+        >
+          <SortableContext
+            items={rows.map((r) => r.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            <Table
+              rowKey="id"
+              loading={loading}
+              dataSource={rows}
+              columns={columns}
+              components={{ body: { row: SortableRow } }}
+              pagination={false} // dragging across pages isn't possible
+              scroll={{ x: true }}
+            />
+          </SortableContext>
+        </DndContext>
+      ) : (
+        <Table
+          rowKey="id"
+          loading={loading}
+          dataSource={rows}
+          columns={columns}
+          scroll={{ x: true }}
+        />
+      )}
       <Modal
         open={!!editing}
         title={
@@ -209,7 +311,6 @@ export default function ResourcePage({ resource, title, fields }: Props) {
             available: true,
             spicy: false,
             signature: false,
-            order: 0,
           }}
         >
           {fields.map((f) => (

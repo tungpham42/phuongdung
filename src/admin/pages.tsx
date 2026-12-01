@@ -14,10 +14,9 @@ const dishFields: FieldDef[] = [
   { name: 'spicy', label: 'Cay', type: 'switch' },
   { name: 'signature', label: 'Món đặc trưng', type: 'switch', column: true },
   { name: 'available', label: 'Hiển thị trên thực đơn', type: 'switch', column: true },
-  { name: 'order', label: 'Thứ tự sắp xếp (số nhỏ xếp trước)', type: 'number' },
 ];
 
-export const DishesPage = () => <ResourcePage resource="dishes" title="Món ăn" fields={dishFields} />;
+export const DishesPage = () => <ResourcePage resource="dishes" title="Món ăn" fields={dishFields} sortable />;
 
 // Mirrors Shop in src/shop.ts (tel + map link are derived from phone + address)
 const shopFields: { name: string; label: string; hours?: boolean; help?: string }[] = [
