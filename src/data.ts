@@ -1,7 +1,7 @@
 export type Category = "Bún bò" | "Ăn kèm" | "Đồ uống";
 
 export interface Dish {
-  id: number | string; // Firestore ids are strings; seeded dishes keep numeric ids
+  id: number | string | any; // Firestore ids are strings; seeded dishes keep numeric ids
   name: string;
   description: string;
   price: number;
