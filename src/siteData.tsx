@@ -1,5 +1,16 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { collection, doc, getDocFromServer, getDocsFromServer } from "firebase/firestore";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import {
+  collection,
+  doc,
+  getDocFromServer,
+  getDocsFromServer,
+} from "firebase/firestore";
 import { firestore } from "./firebase";
 import { CATEGORIES, Dish } from "./data";
 import { buildShop, Shop } from "./shop";
@@ -36,7 +47,10 @@ const loadDishes = async (): Promise<Dish[]> => {
 };
 
 function useResource<T>(load: () => Promise<T>, initial: T): Resource<T> {
-  const [state, setState] = useState<{ data: T; status: Status }>({ data: initial, status: "loading" });
+  const [state, setState] = useState<{ data: T; status: Status }>({
+    data: initial,
+    status: "loading",
+  });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -60,13 +74,24 @@ function useResource<T>(load: () => Promise<T>, initial: T): Resource<T> {
 const noDishes: Dish[] = [];
 const emptyShop = buildShop();
 
-const SiteContext = createContext<{ shop: Resource<Shop>; dishes: Resource<Dish[]> } | null>(null);
+const SiteContext = createContext<{
+  shop: Resource<Shop>;
+  dishes: Resource<Dish[]>;
+} | null>(null);
 
 /** Loads the data managed in the admin panel once for all public pages. */
-export const SiteDataProvider = ({ children }: { children: React.ReactNode }) => {
+export const SiteDataProvider = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
   const shop = useResource(loadShop, emptyShop);
   const dishes = useResource(loadDishes, noDishes);
-  return <SiteContext.Provider value={{ shop, dishes }}>{children}</SiteContext.Provider>;
+  return (
+    <SiteContext.Provider value={{ shop, dishes }}>
+      {children}
+    </SiteContext.Provider>
+  );
 };
 
 const useSite = () => {
@@ -83,14 +108,20 @@ export const useDishes = () => useSite().dishes;
 // Giờ hiện tại tại Việt Nam, không phụ thuộc múi giờ của máy khách.
 const vnHour = () => (new Date().getUTCHours() + 7) % 24;
 
-/** null when opening hours are unknown. */
-export const useOpenNow = () => {
-  const { openHour, closeHour } = useShop();
+/** Current hour in Vietnam, refreshed while the page stays open. */
+export const useVnHour = () => {
   const [hour, setHour] = useState(vnHour);
   useEffect(() => {
     const t = window.setInterval(() => setHour(vnHour()), 30000);
     return () => window.clearInterval(t);
   }, []);
+  return hour;
+};
+
+/** null when opening hours are unknown. */
+export const useOpenNow = () => {
+  const { openHour, closeHour } = useShop();
+  const hour = useVnHour();
   if (openHour === null || closeHour === null) return null;
   const overnight = closeHour < openHour;
   const open = overnight

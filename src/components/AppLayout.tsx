@@ -13,8 +13,18 @@ import OpenBadge from "./OpenBadge";
 
 const links = [
   { to: "/", icon: <HomeOutlined />, label: "Trang chủ", title: "" },
-  { to: "/menu", icon: <ReadOutlined />, label: "Thực đơn", title: "Thực đơn" },
-  { to: "/about", icon: <UserOutlined />, label: "Về Phương Dung", title: "Về Phương Dung" },
+  {
+    to: "/thuc-don",
+    icon: <ReadOutlined />,
+    label: "Thực đơn",
+    title: "Thực đơn",
+  },
+  {
+    to: "/gioi-thieu",
+    icon: <UserOutlined />,
+    label: "Về Phương Dung",
+    title: "Về Phương Dung",
+  },
 ];
 
 const Nav: React.FC<{ className: string }> = ({ className }) => (
@@ -51,11 +61,17 @@ const AppLayout: React.FC = () => {
         <div className="container site-header__row">
           <NavLink to="/" className="brand">
             {twoLines && <span className="brand__small">{prefix.trim()}</span>}
-            <span className="brand__name">{twoLines ? shop.name.slice(prefix.length) : shop.name}</span>
+            <span className="brand__name">
+              {twoLines ? shop.name.slice(prefix.length) : shop.name}
+            </span>
           </NavLink>
           <Nav className="top-nav" />
           {shop.phone && (
-            <a className="call" href={shop.tel} aria-label={`Gọi quán ${shop.phone}`}>
+            <a
+              className="call"
+              href={shop.tel}
+              aria-label={`Gọi quán ${shop.phone}`}
+            >
               <PhoneOutlined /> <span>{shop.phone}</span>
             </a>
           )}
@@ -75,10 +91,16 @@ const AppLayout: React.FC = () => {
           {status === "ready" ? (
             <ContactList />
           ) : (
-            <LoadState status={status} retry={retry} error="Chưa tải được thông tin liên hệ." />
+            <LoadState
+              status={status}
+              retry={retry}
+              error="Chưa tải được thông tin liên hệ."
+            />
           )}
         </div>
-        <p className="container site-footer__copy">© {new Date().getFullYear()} {shop.name}</p>
+        <p className="container site-footer__copy">
+          © {new Date().getFullYear()} {shop.name}
+        </p>
       </footer>
 
       <Nav className="tab-bar" />

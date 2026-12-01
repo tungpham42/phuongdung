@@ -27,8 +27,8 @@ const App: React.FC = () => (
       }
     >
       <Route index element={<Home />} />
-      <Route path="menu" element={<Menu />} />
-      <Route path="about" element={<About />} />
+      <Route path="thuc-don" element={<Menu />} />
+      <Route path="gioi-thieu" element={<About />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Route>
   </Routes>

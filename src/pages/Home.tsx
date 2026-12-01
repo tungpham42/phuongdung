@@ -1,6 +1,10 @@
 import React, { useState } from "react";
 import { Button } from "antd";
-import { EnvironmentOutlined, PhoneOutlined, ReadOutlined } from "@ant-design/icons";
+import {
+  EnvironmentOutlined,
+  PhoneOutlined,
+  ReadOutlined,
+} from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import { formatVND } from "../data";
 import { useDishes, useShop } from "../siteData";
@@ -11,20 +15,46 @@ import LoadState from "../components/LoadState";
 import OpenBadge from "../components/OpenBadge";
 
 const toppingInfo: Record<Topping, { name: string; text: string }> = {
-  bun: { name: "Bún", text: "Sợi bún trắng nằm dưới đáy tô, ngấm trọn nước lèo." },
+  bun: {
+    name: "Bún",
+    text: "Sợi bún trắng nằm dưới đáy tô, ngấm trọn nước lèo.",
+  },
   gio: { name: "Giò heo", text: "Giò heo mềm sần sật, hầm cùng nồi nước lèo." },
   bap: { name: "Bắp bò", text: "Bắp bò thái lát, thịt chọn mới mỗi sáng." },
-  cha: { name: "Chả cua", text: "Chả cua hấp thủ công, gọi thêm vào tô cũng được." },
+  cha: {
+    name: "Chả cua",
+    text: "Chả cua hấp thủ công, gọi thêm vào tô cũng được.",
+  },
   huyet: { name: "Huyết", text: "Miếng huyết mềm, có sẵn trong tô đặc biệt." },
-  rau: { name: "Sả, ớt, rau", text: "Sả thơm, sa tế cay nồng và rau sống tươi." },
+  rau: {
+    name: "Sả, ớt, rau",
+    text: "Sả thơm, sa tế cay nồng và rau sống tươi.",
+  },
 };
 
-const ribbon = ["Sả thơm", "Mắm ruốc Huế", "Xương hầm 8 tiếng", "Sa tế cay nồng", "Giò heo", "Chả cua", "Rau sống mỗi sáng"];
+const ribbon = [
+  "Sả thơm",
+  "Mắm ruốc Huế",
+  "Xương hầm 8 tiếng",
+  "Sa tế cay nồng",
+  "Giò heo",
+  "Chả cua",
+  "Rau sống mỗi sáng",
+];
 
 const features = [
-  { title: "Nước lèo đậm đà", text: "Hầm xương bò, giò heo 8 tiếng cùng sả, mắm ruốc Huế." },
-  { title: "Công thức gia truyền", text: "Bí quyết của cô Phương Dung, giữ trọn vị cố đô." },
-  { title: "Nguyên liệu tươi", text: "Thịt bò, giò heo, rau sống chọn mới mỗi sáng." },
+  {
+    title: "Nước lèo đậm đà",
+    text: "Hầm xương bò, giò heo 8 tiếng cùng sả, mắm ruốc Huế.",
+  },
+  {
+    title: "Công thức gia truyền",
+    text: "Bí quyết của cô Phương Dung, giữ trọn vị cố đô.",
+  },
+  {
+    title: "Nguyên liệu tươi",
+    text: "Thịt bò, giò heo, rau sống chọn mới mỗi sáng.",
+  },
 ];
 
 const Home: React.FC = () => {
@@ -43,15 +73,26 @@ const Home: React.FC = () => {
             <OpenBadge />
             <h1>{shop.name}</h1>
             <p className="hero__lead">
-              Tô bún cay nồng, thơm mùi sả, được nấu bằng cả tâm huyết của đầu bếp
-              Phương Dung.
+              Tô bún cay nồng, thơm mùi sả, được nấu bằng cả tâm huyết của đầu
+              bếp Phương Dung.
             </p>
             <div className="actions">
-              <Link to="/menu">
-                <Button size="large" className="btn-sun" icon={<ReadOutlined />}>Xem thực đơn</Button>
+              <Link to="/thuc-don">
+                <Button
+                  size="large"
+                  className="btn-sun"
+                  icon={<ReadOutlined />}
+                >
+                  Xem thực đơn
+                </Button>
               </Link>
               {shop.phone && (
-                <Button size="large" className="btn-ghost" icon={<PhoneOutlined />} href={shop.tel}>
+                <Button
+                  size="large"
+                  className="btn-ghost"
+                  icon={<PhoneOutlined />}
+                  href={shop.tel}
+                >
                   Gọi quán
                 </Button>
               )}
@@ -59,17 +100,32 @@ const Home: React.FC = () => {
           </div>
 
           <div className="hero__bowl">
-            <div className="steam" aria-hidden="true"><i /><i /><i /></div>
-            <Bowl active={active} onPick={pick} title="Tô bún bò Huế đặc biệt nhìn từ trên xuống" />
+            <div className="steam" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+            <Bowl
+              active={active}
+              onPick={pick}
+              title="Tô bún bò Huế đặc biệt nhìn từ trên xuống"
+            />
           </div>
 
           <div className="picker">
             <p className="picker__hint" aria-live="polite">
-              {active ? toppingInfo[active].text : "Trong tô đặc biệt có gì? Chạm vào từng món để xem."}
+              {active
+                ? toppingInfo[active].text
+                : "Trong tô đặc biệt có gì? Chạm vào từng món để xem."}
             </p>
             <div className="picker__chips">
               {ALL_TOPPINGS.map((t) => (
-                <button key={t} type="button" aria-pressed={active === t} onClick={() => pick(t)}>
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={active === t}
+                  onClick={() => pick(t)}
+                >
                   {toppingInfo[t].name}
                 </button>
               ))}
@@ -81,7 +137,11 @@ const Home: React.FC = () => {
       <div className="ribbon" aria-hidden="true">
         <div className="ribbon__track">
           {[0, 1].map((n) => (
-            <ul key={n}>{ribbon.map((r) => <li key={r}>{r}</li>)}</ul>
+            <ul key={n}>
+              {ribbon.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
           ))}
         </div>
       </div>
@@ -89,14 +149,23 @@ const Home: React.FC = () => {
       {(status !== "ready" || signatures.length > 0) && (
         <section className="container section">
           <h2>Món nổi bật</h2>
-          <LoadState status={status} retry={retry} error="Chưa tải được các món nổi bật." />
+          <LoadState
+            status={status}
+            retry={retry}
+            error="Chưa tải được các món nổi bật."
+          />
           <div className="signatures">
             {signatures.map((d) => (
               <div className="signature" key={d.id}>
                 <DishImage dish={d} />
                 <div>
                   <h3>
-                    <button type="button" className="dish-open" aria-haspopup="dialog" onClick={() => show(d)}>
+                    <button
+                      type="button"
+                      className="dish-open"
+                      aria-haspopup="dialog"
+                      onClick={() => show(d)}
+                    >
                       {d.name}
                     </button>
                   </h3>
@@ -120,7 +189,9 @@ const Home: React.FC = () => {
               </div>
             ))}
           </div>
-          <Link to="/about" className="text-link">Chuyện của cô Phương Dung</Link>
+          <Link to="/gioi-thieu" className="text-link">
+            Chuyện của cô Phương Dung
+          </Link>
         </div>
       </section>
 
@@ -133,12 +204,21 @@ const Home: React.FC = () => {
         </div>
         <div className="actions">
           {shop.address && (
-            <Button type="primary" size="large" icon={<EnvironmentOutlined />} href={shop.map} target="_blank" rel="noreferrer">
+            <Button
+              type="primary"
+              size="large"
+              icon={<EnvironmentOutlined />}
+              href={shop.map}
+              target="_blank"
+              rel="noreferrer"
+            >
               Chỉ đường
             </Button>
           )}
           {shop.phone && (
-            <Button size="large" icon={<PhoneOutlined />} href={shop.tel}>{shop.phone}</Button>
+            <Button size="large" icon={<PhoneOutlined />} href={shop.tel}>
+              {shop.phone}
+            </Button>
           )}
         </div>
       </section>
