@@ -1,0 +1,68 @@
+diff --git a/netlify.toml b/netlify.toml
+index 49072b74..77998600 100644
+--- a/netlify.toml
++++ b/netlify.toml
+@@ -7,7 +7,7 @@
+   NODE_VERSION = "20"
+   CI = "false"
+ 
+-# Keep /api/* routed to Netlify Functions (only matters if you add functions later)
++# Route /api/* to Netlify Functions (netlify/functions/admin.ts serves /api/admin/*)
+ [[redirects]]
+   from = "/api/*"
+   to = "/.netlify/functions/:splat"
+diff --git a/netlify/functions/admin.ts b/netlify/functions/admin.ts
+new file mode 100644
+index 00000000..695e1e34
+--- /dev/null
++++ b/netlify/functions/admin.ts
+@@ -0,0 +1,49 @@
++import type { Handler } from "@netlify/functions";
++import byId from "../../api/admin/[resource]/[id]";
++import list from "../../api/admin/[resource]/index";
++import cloudinarySign from "../../api/admin/cloudinary-sign";
++import shop from "../../api/admin/shop";
++
++/**
++ * Single entry point for /api/admin/*. Netlify names a function after its file,
++ * so it cannot map nested or [param] paths by itself; this routes them to api/admin.
++ */
++export const handler: Handler = async (event, context) => {
++  // event.path is either the public /api/admin/... URL or the rewritten function URL
++  const path = event.path.replace(
++    /^\/(api|\.netlify\/functions)\/admin\/?/,
++    "",
++  );
++  const [resource, id, ...rest] = path.split("/").filter(Boolean);
++
++  let route: Handler | undefined;
++  const params: Record<string, string> = {};
++  if (resource && !rest.length) {
++    if (!id && resource === "shop") route = shop;
++    else if (!id && resource === "cloudinary-sign") route = cloudinarySign;
++    else {
++      route = id ? byId : list;
++      params.resource = resource;
++      if (id) params.id = decodeURIComponent(id);
++    }
++  }
++
++  const response = route
++    ? await route(
++        {
++          ...event,
++          queryStringParameters: { ...event.queryStringParameters, ...params },
++        },
++        context,
++        () => {},
++      )
++    : undefined;
++
++  return (
++    response ?? {
++      statusCode: 404,
++      headers: { "Content-Type": "application/json" },
++      body: JSON.stringify({ error: "Không tìm thấy" }),
++    }
++  );
++};

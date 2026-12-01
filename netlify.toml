@@ -7,7 +7,7 @@
   NODE_VERSION = "20"
   CI = "false"
 
-# Keep /api/* routed to Netlify Functions (only matters if you add functions later)
+# Route /api/* to Netlify Functions (netlify/functions/admin.ts serves /api/admin/*)
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/:splat"
