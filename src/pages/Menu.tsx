@@ -1,26 +1,30 @@
 import React from "react";
-import { FireFilled, StarFilled, PhoneOutlined } from "@ant-design/icons";
-import { Button, Switch } from "antd";
+import { StarFilled, PhoneOutlined } from "@ant-design/icons";
+import { Button } from "antd";
 import { useSearchParams } from "react-router-dom";
 import { CATEGORIES, Dish, formatVND } from "../data";
 import { useDishes, useShop } from "../siteData";
 import DishImage from "../components/DishImage";
+import { useDishLightbox } from "../components/DishLightbox";
 import LoadState from "../components/LoadState";
 
-const DishRow: React.FC<{ d: Dish }> = ({ d }) => (
+const DishRow: React.FC<{ d: Dish; onOpen: (d: Dish) => void }> = ({ d, onOpen }) => (
   <li className="dish">
     <DishImage dish={d} />
     <div className="dish__body">
       <div className="dish__line">
-        <h3>{d.name}</h3>
+        <h3>
+          <button type="button" className="dish-open" aria-haspopup="dialog" onClick={() => onOpen(d)}>
+            {d.name}
+          </button>
+        </h3>
         <span className="dish__leader" aria-hidden="true" />
         <span className="price">{formatVND(d.price)}</span>
       </div>
       {d.description && <p>{d.description}</p>}
-      {(d.signature || d.spicy) && (
+      {d.signature && (
         <div className="marks">
-          {d.signature && <span className="mark mark--star"><StarFilled /> Đặc trưng</span>}
-          {d.spicy && <span className="mark mark--hot"><FireFilled /> Cay</span>}
+          <span className="mark mark--star"><StarFilled /> Đặc trưng</span>
         </div>
       )}
     </div>
@@ -33,7 +37,7 @@ const Menu: React.FC = () => {
   // Bộ lọc nằm trên URL để chia sẻ được và giữ nguyên khi tải lại trang.
   const [params, setParams] = useSearchParams();
   const filter = CATEGORIES.find((c) => c === params.get("loai"));
-  const mild = params.get("cay") === "khong";
+  const { show, lightbox } = useDishLightbox();
 
   const update = (key: string, value?: string) => {
     const next = new URLSearchParams(params);
@@ -42,12 +46,10 @@ const Menu: React.FC = () => {
     setParams(next, { replace: true });
   };
 
-  const visible = dishes.filter((d) => !mild || !d.spicy);
   // Khi xem tất cả, ẩn những mục chưa có món nào.
   const groups = (filter ? [filter] : CATEGORIES.filter((c) => dishes.some((d) => d.category === c))).map((c) => ({
     name: c,
-    list: visible.filter((d) => d.category === c),
-    total: dishes.filter((d) => d.category === c).length,
+    list: dishes.filter((d) => d.category === c),
   }));
 
   return (
@@ -69,15 +71,11 @@ const Menu: React.FC = () => {
               <button key={c ?? "all"} type="button" aria-pressed={filter === c} onClick={() => update("loai", c)}>
                 {c ?? "Tất cả"}
                 {status === "ready" && (
-                  <small>{c ? visible.filter((d) => d.category === c).length : visible.length}</small>
+                  <small>{c ? dishes.filter((d) => d.category === c).length : dishes.length}</small>
                 )}
               </button>
             ))}
           </div>
-          <label className="filters__mild">
-            <Switch checked={mild} onChange={(on) => update("cay", on ? "khong" : undefined)} />
-            Chỉ món không cay
-          </label>
         </div>
       </div>
 
@@ -91,14 +89,10 @@ const Menu: React.FC = () => {
             <h2>{g.name}</h2>
             {g.list.length ? (
               <ul className="dishes">
-                {g.list.map((d) => <DishRow d={d} key={d.id} />)}
+                {g.list.map((d) => <DishRow d={d} onOpen={show} key={d.id} />)}
               </ul>
             ) : (
-              <p className="empty">
-                {g.total
-                  ? "Các món trong mục này đều cay. Tắt “Chỉ món không cay” để xem."
-                  : "Mục này chưa có món nào."}
-              </p>
+              <p className="empty">Mục này chưa có món nào.</p>
             )}
           </section>
         ))}
@@ -111,6 +105,7 @@ const Menu: React.FC = () => {
           </div>
         )}
       </div>
+      {lightbox}
     </>
   );
 };

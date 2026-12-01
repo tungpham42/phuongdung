@@ -6,6 +6,7 @@ import { formatVND } from "../data";
 import { useDishes, useShop } from "../siteData";
 import Bowl, { ALL_TOPPINGS, Topping } from "../components/Bowl";
 import DishImage from "../components/DishImage";
+import { useDishLightbox } from "../components/DishLightbox";
 import LoadState from "../components/LoadState";
 import OpenBadge from "../components/OpenBadge";
 
@@ -32,6 +33,7 @@ const Home: React.FC = () => {
   const shop = useShop();
   const { data: dishes, status, retry } = useDishes();
   const signatures = dishes.filter((d) => d.signature);
+  const { show, lightbox } = useDishLightbox();
 
   return (
     <>
@@ -90,14 +92,18 @@ const Home: React.FC = () => {
           <LoadState status={status} retry={retry} error="Chưa tải được các món nổi bật." />
           <div className="signatures">
             {signatures.map((d) => (
-              <Link to="/menu" className="signature" key={d.id}>
+              <div className="signature" key={d.id}>
                 <DishImage dish={d} />
                 <div>
-                  <h3>{d.name}</h3>
+                  <h3>
+                    <button type="button" className="dish-open" aria-haspopup="dialog" onClick={() => show(d)}>
+                      {d.name}
+                    </button>
+                  </h3>
                   <p>{d.description}</p>
                   <span className="price">{formatVND(d.price)}</span>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         </section>
@@ -136,6 +142,7 @@ const Home: React.FC = () => {
           )}
         </div>
       </section>
+      {lightbox}
     </>
   );
 };

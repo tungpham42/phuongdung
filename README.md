@@ -7,7 +7,7 @@ CRA + TypeScript + Ant Design + react-router-dom + @ant-design/icons
 ## Content
 The menu, dish photos, and shop/contact details come from Firestore and are edited at `/admin`:
 
-- `dishes` collection: name, description, category, price, spicy, signature, available, order, image
+- `dishes` collection: name, description, category, price, signature, available, order, image
 - `site/shop` document: name, address, phone, hours, openHour, closeHour, email, zalo, facebook, instagram, tiktok
 
 The site needs the `REACT_APP_FIREBASE_*` variables (see `.env.example`) at build time.

@@ -10,7 +10,7 @@ export interface ResourceConfig {
 }
 
 // Keep in sync with `Category` in src/data.ts
-export const CATEGORIES = ['Bún bò', 'Ăn kèm', 'Đồ uống'] as const;
+export const CATEGORIES = ['Bún bò', 'Đồ uống'] as const;
 
 export const resources: Record<string, ResourceConfig> = {
   dishes: {
@@ -20,7 +20,6 @@ export const resources: Record<string, ResourceConfig> = {
       description: 'string',
       category: CATEGORIES,
       price: 'number',
-      spicy: 'boolean',
       signature: 'boolean',
       available: 'boolean',
       order: 'number',

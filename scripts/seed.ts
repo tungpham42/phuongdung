@@ -1,5 +1,5 @@
 // One-off import of scripts/seed-data.ts into an empty Firestore.
-// WARNING: re-running overwrites dishes 1-8 and the shop info edited in /admin.
+// WARNING: re-running overwrites the seeded dishes and the shop info edited in /admin.
 //   Option A (Netlify injects the site's env vars):
 //     npx netlify dev:exec npx tsx scripts/seed.ts
 //   Option B: put FIREBASE_* in .env.local, then: npx tsx scripts/seed.ts
@@ -25,7 +25,6 @@ const db = getFirestore();
     const { id, image, ...rest } = d;
     batch.set(db.collection("dishes").doc(String(id)), {
       ...rest,
-      spicy: !!d.spicy,
       signature: !!d.signature,
       available: true,
       order: i,

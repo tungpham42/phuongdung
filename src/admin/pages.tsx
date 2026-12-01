@@ -8,10 +8,9 @@ const dishFields: FieldDef[] = [
   { name: 'image', label: 'Hình ảnh', type: 'image', column: true },
   { name: 'name', label: 'Tên món', type: 'text', required: true, column: true },
   { name: 'category', label: 'Danh mục', type: 'select', required: true, column: true,
-    options: ['Bún bò', 'Ăn kèm', 'Đồ uống'] },
+    options: ['Bún bò', 'Đồ uống'] },
   { name: 'price', label: 'Giá (VNĐ)', type: 'number', required: true, column: true, min: 0 },
   { name: 'description', label: 'Mô tả', type: 'textarea' },
-  { name: 'spicy', label: 'Cay', type: 'switch' },
   { name: 'signature', label: 'Món đặc trưng', type: 'switch', column: true },
   { name: 'available', label: 'Hiển thị trên thực đơn', type: 'switch', column: true },
 ];

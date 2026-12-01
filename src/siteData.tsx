@@ -30,7 +30,6 @@ const loadDishes = async (): Promise<Dish[]> => {
       description: x.description ?? "",
       price: Number(x.price) || 0,
       category: x.category,
-      spicy: !!x.spicy,
       signature: !!x.signature,
       image: x.image?.url ?? "",
     }));

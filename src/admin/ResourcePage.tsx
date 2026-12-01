@@ -309,7 +309,6 @@ export default function ResourcePage({
           layout="vertical"
           initialValues={{
             available: true,
-            spicy: false,
             signature: false,
           }}
         >

@@ -8,7 +8,6 @@ interface SeedDish {
   description: string;
   price: number;
   category: Category;
-  spicy?: boolean;
   signature?: boolean;
   image: string;
 }
@@ -25,7 +24,6 @@ export const dishes: SeedDish[] = [
       "Giò heo, bắp bò, chả cua, huyết và nước dùng hầm xương 8 tiếng.",
     price: 75000,
     category: "Bún bò",
-    spicy: true,
     signature: true,
     image: wiki("Bún_bò_Huế.jpg"),
   },
@@ -35,7 +33,6 @@ export const dishes: SeedDish[] = [
     description: "Bắp bò, chả lụa và sả thơm, đúng vị cố đô.",
     price: 55000,
     category: "Bún bò",
-    spicy: true,
     signature: true,
     image: wiki("Bún_bò_Huế_2.jpg"),
   },
@@ -53,24 +50,7 @@ export const dishes: SeedDish[] = [
     description: "Nạm và gân bò hầm mềm tan trong miệng.",
     price: 65000,
     category: "Bún bò",
-    spicy: true,
     image: wiki("Bun_bo_hue.jpg"),
-  },
-  {
-    id: 5,
-    name: "Chả cua Huế",
-    description: "Chả cua hấp thủ công, thêm vào tô hoặc ăn riêng.",
-    price: 20000,
-    category: "Ăn kèm",
-    image: wiki("Chả_cua.jpg"),
-  },
-  {
-    id: 6,
-    name: "Bánh bèo chén",
-    description: "Bánh bèo tôm chấy, mỡ hành, nước mắm Huế.",
-    price: 35000,
-    category: "Ăn kèm",
-    image: wiki("Bánh_bèo.jpg"),
   },
   {
     id: 7,

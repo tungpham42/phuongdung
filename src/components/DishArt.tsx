@@ -56,40 +56,6 @@ const Glass: React.FC<{ title: string }> = ({ title }) => (
 
 /** Tranh minh hoạ theo danh mục, hiện khi món chưa có ảnh chụp. */
 const DishArt: React.FC<{ dish: Dish }> = ({ dish }) => {
-  if (dish.category === "Ăn kèm")
-    return (
-      <Plate title={dish.name}>
-        <circle cx="230" cy="230" r="222" fill="#fffaf0" />
-        <circle
-          cx="230"
-          cy="230"
-          r="190"
-          fill="none"
-          stroke="#1f4e8c"
-          strokeWidth="7"
-        />
-        <path
-          d="M80 250c50-140 220-170 300-40-30 150-230 180-300 40Z"
-          fill="#3f7a24"
-        />
-        {[
-          [180, 200, 64],
-          [292, 226, 58],
-          [206, 302, 54],
-        ].map(([x, y, r]) => (
-          <g key={x}>
-            <circle cx={x} cy={y} r={r} fill="#bd4f0a" />
-            <circle cx={x - 5} cy={y - 7} r={r - 11} fill="#f59a2c" />
-            <path
-              d={`M${x - 28} ${y - 4}l14-16M${x + 4} ${y + 20}l18-12M${x + 8} ${y - 28}l16 10`}
-              stroke="#fff0c2"
-              strokeWidth="7"
-              strokeLinecap="round"
-            />
-          </g>
-        ))}
-      </Plate>
-    );
   if (dish.category === "Đồ uống")
     return <Glass title={dish.name} />;
   return <Bowl title={dish.name} />;
