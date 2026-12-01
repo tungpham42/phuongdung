@@ -143,7 +143,7 @@ const About: React.FC = () => {
               hầm và thơm của sả.
             </p>
             <div className="actions">
-              <Link to="/menu">
+              <Link to="/thuc-don">
                 <Button
                   size="large"
                   className="btn-sun"
@@ -321,7 +321,7 @@ const About: React.FC = () => {
                 Gọi {shop.phone}
               </Button>
             )}
-            <Link to="/menu">
+            <Link to="/thuc-don">
               <Button
                 size="large"
                 className="btn-ghost"
