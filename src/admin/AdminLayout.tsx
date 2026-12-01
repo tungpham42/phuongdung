@@ -3,8 +3,8 @@ import { Button, Layout, Menu } from 'antd';
 import { useAuth } from './AuthContext';
 
 const items = [
-  { key: '/admin/dishes', label: <Link to="/admin/dishes">Dishes</Link> },
-  { key: '/admin/shop', label: <Link to="/admin/shop">Shop & contact</Link> },
+  { key: '/admin/dishes', label: <Link to="/admin/dishes">Món ăn</Link> },
+  { key: '/admin/shop', label: <Link to="/admin/shop">Quán & liên hệ</Link> },
 ];
 
 export default function AdminLayout() {
@@ -13,7 +13,7 @@ export default function AdminLayout() {
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Layout.Sider breakpoint="md" collapsedWidth={0} theme="light">
-        <div style={{ padding: 16, fontWeight: 600 }}>Phương Dung admin</div>
+        <div style={{ padding: 16, fontWeight: 600 }}>Quản trị Phương Dung</div>
         <Menu mode="inline" selectedKeys={[pathname]} items={items} />
       </Layout.Sider>
       <Layout>
@@ -21,7 +21,7 @@ export default function AdminLayout() {
           style={{ background: '#fff', display: 'flex', justifyContent: 'flex-end', gap: 12, alignItems: 'center' }}
         >
           <span>{user?.email}</span>
-          <Button onClick={logout}>Sign out</Button>
+          <Button onClick={logout}>Đăng xuất</Button>
         </Layout.Header>
         <Layout.Content style={{ padding: 24 }}>
           <Outlet />

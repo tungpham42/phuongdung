@@ -51,12 +51,12 @@ export const shopConfig: ResourceConfig = {
 
 export function getResource(name: unknown): ResourceConfig {
   const cfg = typeof name === 'string' ? resources[name] : undefined;
-  if (!cfg) throw new HttpError(404, 'Unknown resource');
+  if (!cfg) throw new HttpError(404, 'Không tìm thấy loại dữ liệu');
   return cfg;
 }
 
 export function sanitize(cfg: ResourceConfig, body: unknown): Record<string, unknown> {
-  if (!body || typeof body !== 'object') throw new HttpError(400, 'Invalid body');
+  if (!body || typeof body !== 'object') throw new HttpError(400, 'Dữ liệu gửi lên không hợp lệ');
   const input = body as Record<string, unknown>;
   const out: Record<string, unknown> = {};
 
@@ -66,19 +66,19 @@ export function sanitize(cfg: ResourceConfig, body: unknown): Record<string, unk
 
     if (typeof type !== 'string') {
       if (typeof v !== 'string' || !(type as readonly string[]).includes(v))
-        throw new HttpError(400, `${key} must be one of: ${(type as readonly string[]).join(', ')}`);
+        throw new HttpError(400, `Trường ${key} phải là một trong các giá trị: ${(type as readonly string[]).join(', ')}`);
       out[key] = v;
       continue;
     }
 
     switch (type) {
       case 'string':
-        if (typeof v !== 'string') throw new HttpError(400, `${key} must be a string`);
+        if (typeof v !== 'string') throw new HttpError(400, `Trường ${key} phải là chuỗi ký tự`);
         out[key] = v.trim().slice(0, 5000);
         break;
       case 'number': {
         const n = Number(v);
-        if (!Number.isFinite(n)) throw new HttpError(400, `${key} must be a number`);
+        if (!Number.isFinite(n)) throw new HttpError(400, `Trường ${key} phải là số`);
         out[key] = n;
         break;
       }
@@ -89,9 +89,9 @@ export function sanitize(cfg: ResourceConfig, body: unknown): Record<string, unk
         if (v === null) { out[key] = null; break; }
         const img = v as { url?: unknown; publicId?: unknown };
         if (typeof img.url !== 'string' || !img.url.startsWith('https://'))
-          throw new HttpError(400, `${key}.url must be an https URL`);
+          throw new HttpError(400, `Trường ${key}.url phải là liên kết https`);
         // publicId is '' for images that live outside Cloudinary (e.g. the seeded Wikimedia photos)
-        if (typeof img.publicId !== 'string') throw new HttpError(400, `${key}.publicId must be a string`);
+        if (typeof img.publicId !== 'string') throw new HttpError(400, `Trường ${key}.publicId phải là chuỗi ký tự`);
         out[key] = { url: img.url, publicId: img.publicId };
         break;
       }
@@ -99,7 +99,7 @@ export function sanitize(cfg: ResourceConfig, body: unknown): Record<string, unk
   }
   for (const key of cfg.required ?? []) {
     if (out[key] === undefined || out[key] === '' || out[key] === null)
-      throw new HttpError(400, `${key} is required`);
+      throw new HttpError(400, `Trường ${key} là bắt buộc`);
   }
   return out;
 }

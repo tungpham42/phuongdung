@@ -12,7 +12,7 @@ export async function api<T = any>(path: string, init: RequestInit = {}): Promis
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || res.statusText);
+    throw new Error(body.error || `Yêu cầu thất bại (mã lỗi ${res.status})`);
   }
   return res.json();
 }

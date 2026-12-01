@@ -16,7 +16,7 @@ export default function LoginPage() {
     try {
       await login(v.email, v.password);
     } catch {
-      setError('Wrong email or password.');
+      setError('Email hoặc mật khẩu không đúng.');
     } finally {
       setBusy(false);
     }
@@ -25,14 +25,14 @@ export default function LoginPage() {
   return (
     <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16 }}>
       <Card style={{ width: 360 }}>
-        <Typography.Title level={4}>Admin sign in</Typography.Title>
+        <Typography.Title level={4}>Đăng nhập quản trị</Typography.Title>
         {user && !isAdmin && (
           <Alert
             type="warning"
             showIcon
             style={{ marginBottom: 16 }}
-            message="This account is not an admin."
-            action={<Button size="small" onClick={logout}>Sign out</Button>}
+            message="Tài khoản này không có quyền quản trị."
+            action={<Button size="small" onClick={logout}>Đăng xuất</Button>}
           />
         )}
         {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
@@ -40,10 +40,10 @@ export default function LoginPage() {
           <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email' }]}>
             <Input autoComplete="username" />
           </Form.Item>
-          <Form.Item name="password" label="Password" rules={[{ required: true }]}>
+          <Form.Item name="password" label="Mật khẩu" rules={[{ required: true }]}>
             <Input.Password autoComplete="current-password" />
           </Form.Item>
-          <Button type="primary" htmlType="submit" loading={busy} block>Sign in</Button>
+          <Button type="primary" htmlType="submit" loading={busy} block>Đăng nhập</Button>
         </Form>
       </Card>
     </div>

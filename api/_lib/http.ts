@@ -51,7 +51,7 @@ function parseBody(event: HandlerEvent) {
     try {
       return JSON.parse(raw);
     } catch {
-      throw new HttpError(400, "Invalid JSON body");
+      throw new HttpError(400, "Dữ liệu JSON không hợp lệ");
     }
   }
   return raw;
@@ -67,20 +67,20 @@ export function withAdmin(methods: string[], handler: AdminHandler): Handler {
       if (!methods.includes(event.httpMethod)) {
         return json(
           405,
-          { error: "Method not allowed" },
+          { error: "Phương thức không được phép" },
           { Allow: methods.join(", ") },
         );
       }
       const token = event.headers.authorization?.replace(/^Bearer\s+/i, "");
-      if (!token) throw new HttpError(401, "Missing token");
+      if (!token) throw new HttpError(401, "Thiếu mã xác thực");
 
       let user: DecodedIdToken;
       try {
         user = await adminAuth.verifyIdToken(token);
       } catch {
-        throw new HttpError(401, "Invalid or expired token");
+        throw new HttpError(401, "Mã xác thực không hợp lệ hoặc đã hết hạn");
       }
-      if (user.admin !== true) throw new HttpError(403, "Not an admin");
+      if (user.admin !== true) throw new HttpError(403, "Không có quyền quản trị");
 
       const result = await handler({
         event,
@@ -94,7 +94,7 @@ export function withAdmin(methods: string[], handler: AdminHandler): Handler {
       const status = e instanceof HttpError ? e.status : 500;
       if (status === 500) console.error(e);
       return json(status, {
-        error: status === 500 ? "Server error" : (e as Error).message,
+        error: status === 500 ? "Lỗi máy chủ" : (e as Error).message,
       });
     }
   };

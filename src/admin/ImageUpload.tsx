@@ -26,7 +26,7 @@ export default function ImageUpload({ value, onChange }: Props) {
         body: fd,
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error?.message || 'Upload failed');
+      if (!res.ok) throw new Error(json.error?.message || 'Tải ảnh lên thất bại');
       onChange?.({ url: json.secure_url, publicId: json.public_id });
       onSuccess?.(json);
     } catch (e) {
@@ -42,9 +42,9 @@ export default function ImageUpload({ value, onChange }: Props) {
       {value && <Image src={value.url} width={160} />}
       <Space>
         <Upload accept="image/*" showUploadList={false} customRequest={customRequest}>
-          <Button loading={uploading}>{value ? 'Replace photo' : 'Upload photo'}</Button>
+          <Button loading={uploading}>{value ? 'Đổi ảnh' : 'Tải ảnh lên'}</Button>
         </Upload>
-        {value && <Button danger onClick={() => onChange?.(null)}>Remove</Button>}
+        {value && <Button danger onClick={() => onChange?.(null)}>Gỡ ảnh</Button>}
       </Space>
     </Space>
   );

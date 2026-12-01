@@ -57,7 +57,7 @@ export default function ResourcePage({ resource, title, fields }: Props) {
     try {
       if (editing?.id) await api.update(editing.id, values);
       else await api.create(values);
-      message.success('Saved');
+      message.success('Đã lưu');
       setEditing(null);
       load();
     } catch (e) { message.error((e as Error).message); }
@@ -65,7 +65,7 @@ export default function ResourcePage({ resource, title, fields }: Props) {
   };
 
   const remove = async (id: string) => {
-    try { await api.remove(id); message.success('Deleted'); load(); }
+    try { await api.remove(id); message.success('Đã xóa'); load(); }
     catch (e) { message.error((e as Error).message); }
   };
 
@@ -75,7 +75,7 @@ export default function ResourcePage({ resource, title, fields }: Props) {
       dataIndex: f.name,
       render: (v: any) =>
         f.type === 'image' ? (v ? <Image src={v.url} width={56} /> : null)
-        : f.type === 'switch' ? (v ? 'Yes' : 'No')
+        : f.type === 'switch' ? (v ? 'Có' : 'Không')
         : f.type === 'number' ? (v ?? '').toLocaleString?.() ?? v
         : v,
     })),
@@ -84,9 +84,9 @@ export default function ResourcePage({ resource, title, fields }: Props) {
       key: 'actions',
       render: (_: unknown, row: any) => (
         <Space>
-          <Button size="small" onClick={() => open(row)}>Edit</Button>
-          <Popconfirm title="Delete this item?" onConfirm={() => remove(row.id)}>
-            <Button size="small" danger>Delete</Button>
+          <Button size="small" onClick={() => open(row)}>Sửa</Button>
+          <Popconfirm title="Bạn có chắc muốn xóa mục này?" onConfirm={() => remove(row.id)}>
+            <Button size="small" danger>Xóa</Button>
           </Popconfirm>
         </Space>
       ),
@@ -97,15 +97,15 @@ export default function ResourcePage({ resource, title, fields }: Props) {
     <>
       <Space style={{ marginBottom: 16, justifyContent: 'space-between', width: '100%' }}>
         <h2 style={{ margin: 0 }}>{title}</h2>
-        <Button type="primary" onClick={() => open({})}>Add</Button>
+        <Button type="primary" onClick={() => open({})}>Thêm</Button>
       </Space>
       <Table rowKey="id" loading={loading} dataSource={rows} columns={columns} scroll={{ x: true }} />
       <Modal
         open={!!editing}
-        title={editing?.id ? `Edit ${title.toLowerCase()}` : `Add to ${title.toLowerCase()}`}
+        title={editing?.id ? `Sửa ${title.toLowerCase()}` : `Thêm ${title.toLowerCase()}`}
         onCancel={() => setEditing(null)}
         onOk={save}
-        okText="Save"
+        okText="Lưu"
         confirmLoading={saving}
         destroyOnClose
       >
@@ -116,7 +116,7 @@ export default function ResourcePage({ resource, title, fields }: Props) {
               name={f.name}
               label={f.label}
               valuePropName={f.type === 'switch' ? 'checked' : 'value'}
-              rules={f.required ? [{ required: true, message: `${f.label} is required` }] : []}
+              rules={f.required ? [{ required: true, message: `${f.label} là trường bắt buộc` }] : []}
             >
               {f.type === 'switch' ? <Switch /> : <FieldInput f={f} />}
             </Form.Item>

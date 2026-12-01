@@ -8,7 +8,7 @@ export default withAdmin(['PUT', 'DELETE'], async (req) => {
   const cfg = getResource(req.query.resource);
   const ref = db.collection(cfg.collection).doc(String(req.query.id));
   const snap = await ref.get();
-  if (!snap.exists) throw new HttpError(404, 'Not found');
+  if (!snap.exists) throw new HttpError(404, 'Không tìm thấy');
   const old = snap.data() as { image?: { publicId?: string } | null };
 
   if (req.method === 'DELETE') {
