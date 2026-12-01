@@ -11,6 +11,9 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "antd": "^5.15.0",
+    "cloudinary": "^2.11.0",
+    "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
@@ -34,5 +37,10 @@
     "development": [
       "last 1 chrome version"
     ]
+  },
+  "devDependencies": {
+    "@vercel/node": "^34.0.0",
+    "dotenv": "^18.0.10",
+    "tsx": "^4.23.15"
   }
 }

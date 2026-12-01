@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The public site reads Firestore directly; ALL writes go through the
+    // Vercel Functions (the Admin SDK bypasses these rules).
+    match /dishes/{id} { allow read: if true; allow write: if false; }
+    match /site/{id}   { allow read: if true; allow write: if false; }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

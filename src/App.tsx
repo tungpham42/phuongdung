@@ -1,13 +1,31 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { Route, Routes, Navigate } from "react-router-dom";
 import AppLayout from "./components/AppLayout";
 import Home from "./pages/Home";
 import Menu from "./pages/Menu";
 import About from "./pages/About";
+import { ShopProvider } from "./shop";
+
+// Admin (Firebase Auth + antd tables) is code-split so visitors never download it.
+const AdminApp = React.lazy(() => import("./admin/AdminApp"));
 
 const App: React.FC = () => (
   <Routes>
-    <Route element={<AppLayout />}>
+    <Route
+      path="admin/*"
+      element={
+        <Suspense fallback={null}>
+          <AdminApp />
+        </Suspense>
+      }
+    />
+    <Route
+      element={
+        <ShopProvider>
+          <AppLayout />
+        </ShopProvider>
+      }
+    >
       <Route index element={<Home />} />
       <Route path="menu" element={<Menu />} />
       <Route path="about" element={<About />} />
