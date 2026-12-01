@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { Button } from "antd";
 import {
+  ClockCircleOutlined,
   EnvironmentOutlined,
   PhoneOutlined,
   ReadOutlined,
 } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import { formatVND } from "../data";
-import { useDishes, useShop } from "../siteData";
+import { useDishes, useOpenNow, useShop } from "../siteData";
 import Bowl, { ALL_TOPPINGS, Topping } from "../components/Bowl";
 import DishImage from "../components/DishImage";
 import { useDishLightbox } from "../components/DishLightbox";
@@ -44,14 +45,17 @@ const ribbon = [
 
 const features = [
   {
+    icon: "🍲",
     title: "Nước lèo đậm đà",
     text: "Hầm xương bò, giò heo 8 tiếng cùng sả, mắm ruốc Huế.",
   },
   {
+    icon: "📜",
     title: "Công thức gia truyền",
     text: "Bí quyết của cô Phương Dung, giữ trọn vị cố đô.",
   },
   {
+    icon: "🥬",
     title: "Nguyên liệu tươi",
     text: "Thịt bò, giò heo, rau sống chọn mới mỗi sáng.",
   },
@@ -61,9 +65,11 @@ const Home: React.FC = () => {
   const [active, setActive] = useState<Topping | null>(null);
   const pick = (t: Topping) => setActive((cur) => (cur === t ? null : t));
   const shop = useShop();
+  const openNow = useOpenNow();
   const { data: dishes, status, retry } = useDishes();
   const signatures = dishes.filter((d) => d.signature);
   const { show, lightbox } = useDishLightbox();
+  const hasQuick = !!openNow || !!shop.address || !!shop.phone;
 
   return (
     <>
@@ -134,15 +140,65 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      <div className="ribbon" aria-hidden="true">
-        <div className="ribbon__track">
-          {[0, 1].map((n) => (
-            <ul key={n}>
-              {ribbon.map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-          ))}
+      {hasQuick && (
+        <section className="container quick" aria-label="Thông tin nhanh">
+          <div className="quick__card">
+            {openNow && (
+              <div className="quick__item">
+                <span
+                  className={"quick__icon" + (openNow.open ? " is-open" : "")}
+                  aria-hidden="true"
+                >
+                  <ClockCircleOutlined />
+                </span>
+                <span>
+                  <span className="quick__label">Hôm nay</span>
+                  <span className="quick__value">{openNow.label}</span>
+                </span>
+              </div>
+            )}
+            {shop.address && (
+              <a
+                className="quick__item"
+                href={shop.map}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span className="quick__icon" aria-hidden="true">
+                  <EnvironmentOutlined />
+                </span>
+                <span>
+                  <span className="quick__label">Chỉ đường</span>
+                  <span className="quick__value">{shop.address}</span>
+                </span>
+              </a>
+            )}
+            {shop.phone && (
+              <a className="quick__item" href={shop.tel}>
+                <span className="quick__icon" aria-hidden="true">
+                  <PhoneOutlined />
+                </span>
+                <span>
+                  <span className="quick__label">Hỏi quán còn món không?</span>
+                  <span className="quick__value">{shop.phone}</span>
+                </span>
+              </a>
+            )}
+          </div>
+        </section>
+      )}
+
+      <div className="ribbon-wrap" aria-hidden="true">
+        <div className="ribbon">
+          <div className="ribbon__track">
+            {[0, 1].map((n) => (
+              <ul key={n}>
+                {ribbon.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -184,13 +240,16 @@ const Home: React.FC = () => {
           <div className="broth__grid">
             {features.map((f) => (
               <div key={f.title}>
+                <span className="broth__icon" aria-hidden="true">
+                  {f.icon}
+                </span>
                 <h3>{f.title}</h3>
                 <p>{f.text}</p>
               </div>
             ))}
           </div>
           <Link to="/gioi-thieu" className="text-link">
-            Chuyện của cô Phương Dung
+            Chuyện của cô Phương Dung →
           </Link>
         </div>
       </section>
@@ -206,6 +265,7 @@ const Home: React.FC = () => {
           {shop.address && (
             <Button
               type="primary"
+              className="btn-chili"
               size="large"
               icon={<EnvironmentOutlined />}
               href={shop.map}
@@ -216,7 +276,12 @@ const Home: React.FC = () => {
             </Button>
           )}
           {shop.phone && (
-            <Button size="large" icon={<PhoneOutlined />} href={shop.tel}>
+            <Button
+              size="large"
+              className="btn-line"
+              icon={<PhoneOutlined />}
+              href={shop.tel}
+            >
               {shop.phone}
             </Button>
           )}

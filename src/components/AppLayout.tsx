@@ -57,12 +57,22 @@ const AppLayout: React.FC = () => {
 
   return (
     <>
+      <a className="skip" href="#main">
+        Bỏ qua điều hướng
+      </a>
       <header className="site-header">
         <div className="container site-header__row">
-          <NavLink to="/" className="brand">
-            {twoLines && <span className="brand__small">{prefix.trim()}</span>}
-            <span className="brand__name">
-              {twoLines ? shop.name.slice(prefix.length) : shop.name}
+          <NavLink to="/" className="brand" aria-label={`${shop.name}, về trang chủ`}>
+            <span className="brand__mark" aria-hidden="true">
+              🍜
+            </span>
+            <span className="brand__text">
+              {twoLines && (
+                <span className="brand__small">{prefix.trim()}</span>
+              )}
+              <span className="brand__name">
+                {twoLines ? shop.name.slice(prefix.length) : shop.name}
+              </span>
             </span>
           </NavLink>
           <Nav className="top-nav" />
@@ -78,7 +88,7 @@ const AppLayout: React.FC = () => {
         </div>
       </header>
 
-      <main>
+      <main id="main" tabIndex={-1}>
         <Outlet />
       </main>
 

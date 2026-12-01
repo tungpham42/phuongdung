@@ -1,12 +1,22 @@
-import React from "react";
-import { StarFilled, PhoneOutlined } from "@ant-design/icons";
-import { Button } from "antd";
+import React, { useState } from "react";
+import { StarFilled, PhoneOutlined, SearchOutlined } from "@ant-design/icons";
+import { Button, Input } from "antd";
 import { useSearchParams } from "react-router-dom";
 import { CATEGORIES, Dish, formatVND } from "../data";
 import { useDishes, useShop } from "../siteData";
 import DishImage from "../components/DishImage";
 import { useDishLightbox } from "../components/DishLightbox";
 import LoadState from "../components/LoadState";
+
+/** Bỏ dấu tiếng Việt để gõ "bun bo" vẫn tìm ra "Bún bò". */
+const fold = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .trim();
 
 const DishRow: React.FC<{ d: Dish; onOpen: (d: Dish) => void }> = ({ d, onOpen }) => (
   <li className="dish">
@@ -34,10 +44,12 @@ const DishRow: React.FC<{ d: Dish; onOpen: (d: Dish) => void }> = ({ d, onOpen }
 const Menu: React.FC = () => {
   const shop = useShop();
   const { data: dishes, status, retry } = useDishes();
-  // Bộ lọc nằm trên URL để chia sẻ được và giữ nguyên khi tải lại trang.
+  // Bộ lọc loại món nằm trên URL để chia sẻ được và giữ nguyên khi tải lại trang.
   const [params, setParams] = useSearchParams();
   const filter = CATEGORIES.find((c) => c === params.get("loai"));
   const { show, lightbox } = useDishLightbox();
+  const [query, setQuery] = useState("");
+  const needle = fold(query);
 
   const update = (key: string, value?: string) => {
     const next = new URLSearchParams(params);
@@ -46,11 +58,16 @@ const Menu: React.FC = () => {
     setParams(next, { replace: true });
   };
 
-  // Khi xem tất cả, ẩn những mục chưa có món nào.
-  const groups = (filter ? [filter] : CATEGORIES.filter((c) => dishes.some((d) => d.category === c))).map((c) => ({
-    name: c,
-    list: dishes.filter((d) => d.category === c),
-  }));
+  // Món khớp ô tìm kiếm (theo tên hoặc mô tả); số đếm trên thẻ loại cũng theo kết quả này.
+  const matches = needle
+    ? dishes.filter((d) => fold(`${d.name} ${d.description}`).includes(needle))
+    : dishes;
+
+  // Khi xem tất cả hoặc đang tìm, ẩn những mục không có món nào.
+  const groups = (filter ? [filter] : CATEGORIES)
+    .map((c) => ({ name: c, list: matches.filter((d) => d.category === c) }))
+    .filter((g) => g.list.length > 0 || (filter && !needle));
+  const shown = groups.reduce((n, g) => n + g.list.length, 0);
 
   return (
     <>
@@ -61,6 +78,17 @@ const Menu: React.FC = () => {
             Nấu mới mỗi sáng
             {shop.openHour !== null && `, bán từ ${shop.openHour}:00 đến ${shop.closeHour}:00`}.
           </p>
+          <div className="search" role="search">
+            <Input
+              size="large"
+              allowClear
+              prefix={<SearchOutlined />}
+              placeholder="Tìm món, ví dụ: bún bò, chả cua…"
+              aria-label="Tìm món"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
         </div>
       </section>
 
@@ -71,7 +99,7 @@ const Menu: React.FC = () => {
               <button key={c ?? "all"} type="button" aria-pressed={filter === c} onClick={() => update("loai", c)}>
                 {c ?? "Tất cả"}
                 {status === "ready" && (
-                  <small>{c ? dishes.filter((d) => d.category === c).length : dishes.length}</small>
+                  <small>{c ? matches.filter((d) => d.category === c).length : matches.length}</small>
                 )}
               </button>
             ))}
@@ -84,9 +112,18 @@ const Menu: React.FC = () => {
         {status === "ready" && !dishes.length && (
           <p className="empty">Quán đang cập nhật thực đơn, bạn quay lại sau nhé.</p>
         )}
+        {status === "ready" && !!dishes.length && !!needle && shown === 0 && (
+          <div className="empty" role="status">
+            <p>Không tìm thấy món nào khớp “{query.trim()}”.</p>
+            <Button className="btn-line" onClick={() => setQuery("")}>Xoá tìm kiếm</Button>
+          </div>
+        )}
         {status === "ready" && groups.map((g) => (
           <section key={g.name}>
-            <h2>{g.name}</h2>
+            <h2>
+              {g.name}
+              <small>{g.list.length} món</small>
+            </h2>
             {g.list.length ? (
               <ul className="dishes">
                 {g.list.map((d) => <DishRow d={d} onOpen={show} key={d.id} />)}
@@ -99,7 +136,7 @@ const Menu: React.FC = () => {
         {shop.phone && (
           <div className="order">
             <p>Muốn hỏi quán còn món không?</p>
-            <Button type="primary" size="large" icon={<PhoneOutlined />} href={shop.tel}>
+            <Button type="primary" className="btn-chili" size="large" icon={<PhoneOutlined />} href={shop.tel}>
               Gọi {shop.phone}
             </Button>
           </div>
