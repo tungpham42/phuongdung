@@ -6,24 +6,23 @@ import {
   PhoneOutlined,
 } from "@ant-design/icons";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { useShop, useShopResource } from "../siteData";
+import { applyJsonLd, applySeo } from "../seo";
+import { useDishes, useShop, useShopResource } from "../siteData";
 import ContactList from "./ContactList";
 import LoadState from "./LoadState";
 import OpenBadge from "./OpenBadge";
 
 const links = [
-  { to: "/", icon: <HomeOutlined />, label: "Trang chủ", title: "" },
+  { to: "/", icon: <HomeOutlined />, label: "Trang chủ" },
   {
     to: "/thuc-don",
     icon: <ReadOutlined />,
     label: "Thực đơn",
-    title: "Thực đơn",
   },
   {
     to: "/gioi-thieu",
     icon: <UserOutlined />,
     label: "Về Phương Dung",
-    title: "Về Phương Dung",
   },
 ];
 
@@ -42,6 +41,7 @@ const AppLayout: React.FC = () => {
   const { pathname } = useLocation();
   const shop = useShop();
   const { status, retry } = useShopResource();
+  const { data: dishes, status: dishStatus } = useDishes();
   // "Bún bò Huế Phương Dung" is shown on two lines; other names stay on one.
   const prefix = "Bún bò Huế ";
   const twoLines = shop.name.startsWith(prefix);
@@ -51,9 +51,15 @@ const AppLayout: React.FC = () => {
   }, [pathname]);
 
   useEffect(() => {
-    const page = links.find((l) => l.to === pathname)?.title;
-    document.title = page ? `${page} | ${shop.name}` : shop.name;
-  }, [pathname, shop.name]);
+    applySeo(pathname, shop);
+  }, [pathname, shop]);
+
+  // Waits for real data so a failed read never replaces the build-time schema.
+  useEffect(() => {
+    if (status === "ready" && dishStatus === "ready") {
+      applyJsonLd(pathname, shop, dishes);
+    }
+  }, [pathname, shop, dishes, status, dishStatus]);
 
   return (
     <>

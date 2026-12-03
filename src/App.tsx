@@ -1,15 +1,16 @@
 import React, { Suspense } from "react";
-import { Route, Routes, Navigate } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import AppLayout from "./components/AppLayout";
 import Home from "./pages/Home";
 import Menu from "./pages/Menu";
 import About from "./pages/About";
-import { SiteDataProvider } from "./siteData";
+import NotFound from "./pages/NotFound";
+import { InitialData, SiteDataProvider } from "./siteData";
 
 // Admin (Firebase Auth + antd tables) is code-split so visitors never download it.
 const AdminApp = React.lazy(() => import("./admin/AdminApp"));
 
-const App: React.FC = () => (
+const App: React.FC<{ initialData?: InitialData }> = ({ initialData }) => (
   <Routes>
     <Route
       path="admin/*"
@@ -21,7 +22,7 @@ const App: React.FC = () => (
     />
     <Route
       element={
-        <SiteDataProvider>
+        <SiteDataProvider initial={initialData}>
           <AppLayout />
         </SiteDataProvider>
       }
@@ -29,7 +30,7 @@ const App: React.FC = () => (
       <Route index element={<Home />} />
       <Route path="thuc-don" element={<Menu />} />
       <Route path="gioi-thieu" element={<About />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Route>
   </Routes>
 );

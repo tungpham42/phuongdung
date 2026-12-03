@@ -98,7 +98,7 @@ const About: React.FC = () => {
     closeHour !== null &&
     PREP_HOUR < openHour &&
     openHour < closeHour;
-  const current = !ordered
+  const current = !ordered || hour === null
     ? -1
     : hour >= PREP_HOUR && hour < openHour!
       ? 0

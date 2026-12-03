@@ -17,19 +17,31 @@ import { buildShop, Shop } from "./shop";
 
 export type Status = "loading" | "ready" | "error";
 
+/** Data captured at build time and embedded in the prerendered HTML. */
+export interface InitialData {
+  shop?: Shop;
+  dishes?: Dish[];
+}
+
+declare global {
+  interface Window {
+    __SITE_DATA__?: InitialData;
+  }
+}
+
 interface Resource<T> {
   data: T;
   status: Status;
   retry: () => void;
 }
 
-const loadShop = async (): Promise<Shop> => {
+export const loadShop = async (): Promise<Shop> => {
   const snap = await getDocFromServer(doc(firestore, "site", "shop"));
   return buildShop(snap.data());
 };
 
 /** Firestore stores image as { url, publicId }; the site only needs the URL. */
-const loadDishes = async (): Promise<Dish[]> => {
+export const loadDishes = async (): Promise<Dish[]> => {
   const snap = await getDocsFromServer(collection(firestore, "dishes"));
   return snap.docs
     .map((d) => ({ id: d.id, x: d.data() }))
@@ -46,21 +58,27 @@ const loadDishes = async (): Promise<Dish[]> => {
     }));
 };
 
-function useResource<T>(load: () => Promise<T>, initial: T): Resource<T> {
+function useResource<T>(
+  load: () => Promise<T>,
+  empty: T,
+  initial?: T,
+): Resource<T> {
+  // With build-time data the page is ready at once and refreshes quietly.
   const [state, setState] = useState<{ data: T; status: Status }>({
-    data: initial,
-    status: "loading",
+    data: initial ?? empty,
+    status: initial === undefined ? "loading" : "ready",
   });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let alive = true;
-    setState((s) => ({ ...s, status: "loading" }));
+    setState((s) => (s.status === "ready" ? s : { ...s, status: "loading" }));
     load()
       .then((data) => alive && setState({ data, status: "ready" }))
       .catch((e) => {
         console.error("Firestore read failed", e);
-        if (alive) setState((s) => ({ ...s, status: "error" }));
+        if (alive)
+          setState((s) => (s.status === "ready" ? s : { ...s, status: "error" }));
       });
     return () => {
       alive = false;
@@ -82,11 +100,13 @@ const SiteContext = createContext<{
 /** Loads the data managed in the admin panel once for all public pages. */
 export const SiteDataProvider = ({
   children,
+  initial,
 }: {
   children: React.ReactNode;
+  initial?: InitialData;
 }) => {
-  const shop = useResource(loadShop, emptyShop);
-  const dishes = useResource(loadDishes, noDishes);
+  const shop = useResource(loadShop, emptyShop, initial?.shop);
+  const dishes = useResource(loadDishes, noDishes, initial?.dishes);
   return (
     <SiteContext.Provider value={{ shop, dishes }}>
       {children}
@@ -108,9 +128,14 @@ export const useDishes = () => useSite().dishes;
 // Giờ hiện tại tại Việt Nam, không phụ thuộc múi giờ của máy khách.
 const vnHour = () => (new Date().getUTCHours() + 7) % 24;
 
-/** Current hour in Vietnam, refreshed while the page stays open. */
+/**
+ * Current hour in Vietnam, refreshed while the page stays open. null during the
+ * build, so prerendered HTML never states whether the shop is open "now".
+ */
 export const useVnHour = () => {
-  const [hour, setHour] = useState(vnHour);
+  const [hour, setHour] = useState(() =>
+    typeof window === "undefined" ? null : vnHour(),
+  );
   useEffect(() => {
     const t = window.setInterval(() => setHour(vnHour()), 30000);
     return () => window.clearInterval(t);
@@ -122,7 +147,7 @@ export const useVnHour = () => {
 export const useOpenNow = () => {
   const { openHour, closeHour } = useShop();
   const hour = useVnHour();
-  if (openHour === null || closeHour === null) return null;
+  if (hour === null || openHour === null || closeHour === null) return null;
   const overnight = closeHour < openHour;
   const open = overnight
     ? hour >= openHour || hour < closeHour
