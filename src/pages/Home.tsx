@@ -8,6 +8,7 @@ import {
 } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 import { formatVND } from "../data";
+import { AREA } from "../shop";
 import { useDishes, useOpenNow, useShop } from "../siteData";
 import Bowl, { ALL_TOPPINGS, Topping } from "../components/Bowl";
 import DishImage from "../components/DishImage";
@@ -78,6 +79,9 @@ const Home: React.FC = () => {
           <div className="hero__copy">
             <OpenBadge />
             <h1>{shop.name}</h1>
+            <p className="hero__near">
+              <a href="#tim-quan">Bún bò gần đây ở {AREA}</a>
+            </p>
             <p className="hero__lead">
               Tô bún cay nồng, thơm mùi sả, được nấu bằng cả tâm huyết của đầu
               bếp Phương Dung.
@@ -160,7 +164,7 @@ const Home: React.FC = () => {
             {shop.address && (
               <a
                 className="quick__item"
-                href={shop.map}
+                href={shop.directions}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -254,11 +258,14 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      <section className="container section visit">
+      <section className="container section visit" id="tim-quan">
         <div>
-          <h2>Ghé quán ăn sáng</h2>
+          <h2>Tìm bún bò gần đây?</h2>
+          <p>
+            Ghé {shop.name} ở khu {AREA} để thưởng thức tô bún bò Huế nóng hổi.
+          </p>
           {shop.hours && <p className="visit__hours">{shop.hours}</p>}
-          {shop.address && <p>{shop.address}</p>}
+          {shop.address && <address>{shop.address}</address>}
           <p className="note">Hết nước lèo là nghỉ, nên đi sớm nhé!</p>
         </div>
         <div className="actions">
@@ -268,7 +275,7 @@ const Home: React.FC = () => {
               className="btn-chili"
               size="large"
               icon={<EnvironmentOutlined />}
-              href={shop.map}
+              href={shop.directions}
               target="_blank"
               rel="noreferrer"
             >
@@ -286,6 +293,15 @@ const Home: React.FC = () => {
             </Button>
           )}
         </div>
+        {shop.mapEmbed && (
+          <iframe
+            className="visit__map"
+            src={shop.mapEmbed}
+            title={`Bản đồ đường đến ${shop.name}`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        )}
       </section>
       {lightbox}
     </>

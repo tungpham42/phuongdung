@@ -304,7 +304,7 @@ const About: React.FC = () => {
                 size="large"
                 className="btn-sun"
                 icon={<EnvironmentOutlined />}
-                href={shop.map}
+                href={shop.directions}
                 target="_blank"
                 rel="noreferrer"
               >

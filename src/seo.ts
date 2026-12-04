@@ -3,7 +3,7 @@
  * Used twice: by scripts/prerender.tsx at build time and by AppLayout in the browser.
  */
 import { CATEGORIES, Dish } from "./data";
-import { Shop } from "./shop";
+import { AREA, BRAND, Shop } from "./shop";
 
 export const SITE_URL = "https://bunbophuongdung.com";
 export const OG_IMAGE = `${SITE_URL}/1200x630.jpg`;
@@ -29,8 +29,8 @@ export const getSeo = (pathname: string, shop: Shop): Seo => {
   switch (path) {
     case "/":
       return {
-        title: `${shop.name} | Bún bò Phú Mỹ Hưng`,
-        description: `${shop.name}: tô bún cay nồng, thơm mùi sả, nước lèo hầm xương 8 tiếng.${where}${when}`,
+        title: `Bún bò gần đây ở ${AREA} | ${shop.name}`,
+        description: `Tìm bún bò gần đây? Ghé ${shop.name} tại ${AREA}.${where}${when} Xem thực đơn, chỉ đường và gọi quán.`,
         url,
       };
     case "/thuc-don":
@@ -101,6 +101,8 @@ export const jsonLd = (pathname: string, shop: Shop, dishes: Dish[]) => {
     "@type": "Restaurant",
     "@id": `${SITE_URL}/#restaurant`,
     name: shop.name,
+    // Spelling used by people who type without Vietnamese accents.
+    ...(shop.name === BRAND && { alternateName: "Bun Bo Hue Phuong Dung" }),
     url: `${SITE_URL}/`,
     image: OG_IMAGE,
     servesCuisine: ["Bún bò Huế", "Vietnamese"],
@@ -112,6 +114,9 @@ export const jsonLd = (pathname: string, shop: Shop, dishes: Dish[]) => {
         addressCountry: "VN",
       },
       hasMap: shop.map,
+    }),
+    ...(shop.geo && {
+      geo: { "@type": "GeoCoordinates", ...shop.geo },
     }),
     ...(shop.phone && { telephone: shop.phone }),
     ...(shop.email && { email: shop.email }),

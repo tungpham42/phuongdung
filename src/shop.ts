@@ -3,6 +3,9 @@
 /** Brand name shown until Firestore answers, or if no name has been saved. */
 export const BRAND = "Bún bò Huế Phương Dung";
 
+/** Neighbourhood named in page titles and headings. */
+export const AREA = "Phú Mỹ Hưng";
+
 export type SocialKind = "zalo" | "facebook" | "instagram" | "tiktok";
 
 export interface Shop {
@@ -15,9 +18,15 @@ export interface Shop {
   openHour: number | null;
   closeHour: number | null;
   email: string;
+  /** Map position; null unless both coordinates are saved. */
+  geo: { latitude: number; longitude: number } | null;
   /** Derived links; empty when the source field is empty. */
   tel: string;
   map: string;
+  /** Google Maps route from the visitor's location to the shop. */
+  directions: string;
+  /** Google Maps iframe source. */
+  mapEmbed: string;
   socials: { kind: SocialKind; label: string; url: string }[];
 }
 
@@ -25,6 +34,10 @@ const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 const hour = (v: unknown) =>
   typeof v === "number" && v >= 0 && v <= 24 ? v : null;
+
+/** 0 counts as empty: the admin API stores a cleared number field as 0. */
+const coordinate = (v: unknown, limit: number) =>
+  typeof v === "number" && v !== 0 && Math.abs(v) <= limit ? v : null;
 
 const SOCIALS: { kind: SocialKind; label: string; base: string }[] = [
   { kind: "zalo", label: "Zalo", base: "https://zalo.me/" },
@@ -49,6 +62,14 @@ export const buildShop = (remote: Record<string, unknown> = {}): Shop => {
   if (openHour === null || closeHour === null || openHour === closeHour) {
     openHour = closeHour = null;
   }
+  const latitude = coordinate(remote.latitude, 90);
+  const longitude = coordinate(remote.longitude, 180);
+  const geo =
+    latitude === null || longitude === null ? null : { latitude, longitude };
+  // Exact coordinates when saved, otherwise the written address.
+  const place = encodeURIComponent(
+    geo ? `${geo.latitude},${geo.longitude}` : address,
+  );
   return {
     name: text(remote.name) || BRAND,
     address,
@@ -59,9 +80,16 @@ export const buildShop = (remote: Record<string, unknown> = {}): Shop => {
     openHour,
     closeHour,
     email: text(remote.email),
+    geo,
     tel: phone ? "tel:" + phone.replace(/[^\d+]/g, "") : "",
     map: address
       ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address)
+      : "",
+    directions: place
+      ? "https://www.google.com/maps/dir/?api=1&destination=" + place
+      : "",
+    mapEmbed: place
+      ? `https://www.google.com/maps?q=${place}&z=16&hl=vi&output=embed`
       : "",
     socials: SOCIALS.map(({ kind, label, base }) => ({
       kind,

@@ -17,10 +17,13 @@ const dishFields: FieldDef[] = [
 
 export const DishesPage = () => <ResourcePage resource="dishes" title="Món ăn" fields={dishFields} sortable />;
 
-// Mirrors Shop in src/shop.ts (tel + map link are derived from phone + address)
-const shopFields: { name: string; label: string; hours?: boolean; help?: string }[] = [
+// Mirrors Shop in src/shop.ts (tel + map links are derived from phone, address and coordinates)
+const shopFields: { name: string; label: string; hours?: boolean; coordinate?: number; help?: string }[] = [
   { name: 'name', label: 'Tên quán' },
   { name: 'address', label: 'Địa chỉ', help: 'Liên kết Google Maps được tạo từ địa chỉ này.' },
+  { name: 'latitude', label: 'Vĩ độ (latitude)', coordinate: 90,
+    help: 'Trên Google Maps, nhấp chuột phải vào đúng vị trí quán để sao chép tọa độ. Số đầu tiên là vĩ độ.' },
+  { name: 'longitude', label: 'Kinh độ (longitude)', coordinate: 180, help: 'Số thứ hai trong tọa độ.' },
   { name: 'phone', label: 'Số điện thoại', help: 'Liên kết chạm để gọi được tạo từ số điện thoại này.' },
   { name: 'hours', label: 'Giờ mở cửa (nội dung hiển thị cho khách)' },
   { name: 'openHour', label: 'Mở cửa lúc (giờ, 0–23)', hours: true },
@@ -65,7 +68,13 @@ export function ShopPage() {
           extra={f.help}
           rules={['name', 'address', 'phone'].includes(f.name) ? [{ required: true }] : []}
         >
-          {f.hours ? <InputNumber min={0} max={24} style={{ width: 120 }} /> : <Input />}
+          {f.hours ? (
+            <InputNumber min={0} max={24} style={{ width: 120 }} />
+          ) : f.coordinate ? (
+            <InputNumber min={-f.coordinate} max={f.coordinate} style={{ width: 200 }} />
+          ) : (
+            <Input />
+          )}
         </Form.Item>
       ))}
       <Button type="primary" htmlType="submit" loading={saving}>Lưu thay đổi</Button>

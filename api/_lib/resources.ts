@@ -29,7 +29,7 @@ export const resources: Record<string, ResourceConfig> = {
   },
 };
 
-/** Single document site/shop — mirrors Shop in src/shop.ts (tel + map are derived on the client). */
+/** Single document site/shop — mirrors Shop in src/shop.ts (tel, geo and map links are derived on the client). */
 export const shopConfig: ResourceConfig = {
   collection: 'site',
   fields: {
@@ -39,6 +39,8 @@ export const shopConfig: ResourceConfig = {
     hours: 'string',
     openHour: 'number',
     closeHour: 'number',
+    latitude: 'number',
+    longitude: 'number',
     email: 'string',
     zalo: 'string',
     facebook: 'string',
