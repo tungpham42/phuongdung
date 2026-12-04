@@ -8,7 +8,7 @@ CRA + TypeScript + Ant Design + react-router-dom + @ant-design/icons
 The menu, dish photos, and shop/contact details come from Firestore and are edited at `/admin`:
 
 - `dishes` collection: name, description, category, price, signature, available, order, image
-- `site/shop` document: name, address, phone, hours, openHour, closeHour, latitude, longitude, email, zalo, facebook, instagram, tiktok
+- `site/shop` document: name, address, phone, hours, openHour, closeHour, latitude, longitude, email, zalo, facebook, instagram, tiktok, shopeeFood, grabFood (links to the shop on each delivery app)
 
 The site needs the `REACT_APP_FIREBASE_*` variables (see `.env.example`) at build time.
 Empty contact fields are hidden. A dish without a photo shows an illustration (src/components/DishArt.tsx).

@@ -46,6 +46,8 @@ export const shopConfig: ResourceConfig = {
     facebook: 'string',
     instagram: 'string',
     tiktok: 'string',
+    shopeeFood: 'string',
+    grabFood: 'string',
   },
   required: ['name', 'address', 'phone'],
 };

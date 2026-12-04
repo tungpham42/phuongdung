@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button, Form, Input, InputNumber, Spin, message } from 'antd';
 import { api } from './api';
 import ResourcePage, { FieldDef } from './ResourcePage';
+import { deliveryUrl } from '../shop';
 
 // Mirrors Dish / Category in src/data.ts
 const dishFields: FieldDef[] = [
@@ -18,7 +19,7 @@ const dishFields: FieldDef[] = [
 export const DishesPage = () => <ResourcePage resource="dishes" title="Món ăn" fields={dishFields} sortable />;
 
 // Mirrors Shop in src/shop.ts (tel + map links are derived from phone, address and coordinates)
-const shopFields: { name: string; label: string; hours?: boolean; coordinate?: number; help?: string }[] = [
+const shopFields: { name: string; label: string; hours?: boolean; coordinate?: number; link?: boolean; help?: string }[] = [
   { name: 'name', label: 'Tên quán' },
   { name: 'address', label: 'Địa chỉ', help: 'Liên kết Google Maps được tạo từ địa chỉ này.' },
   { name: 'latitude', label: 'Vĩ độ (latitude)', coordinate: 90,
@@ -28,6 +29,10 @@ const shopFields: { name: string; label: string; hours?: boolean; coordinate?: n
   { name: 'hours', label: 'Giờ mở cửa (nội dung hiển thị cho khách)' },
   { name: 'openHour', label: 'Mở cửa lúc (giờ, 0–23)', hours: true },
   { name: 'closeHour', label: 'Đóng cửa lúc (giờ, 1–24)', hours: true },
+  { name: 'shopeeFood', label: 'Liên kết ShopeeFood', link: true,
+    help: 'Dán liên kết trang của quán trên ShopeeFood. Để trống để ẩn nút đặt món.' },
+  { name: 'grabFood', label: 'Liên kết GrabFood', link: true,
+    help: 'Dán liên kết trang của quán trên GrabFood. Để trống để ẩn nút đặt món.' },
   { name: 'email', label: 'Email' },
   { name: 'zalo', label: 'Zalo' },
   { name: 'facebook', label: 'Liên kết Facebook' },
@@ -66,7 +71,17 @@ export function ShopPage() {
           name={f.name}
           label={f.label}
           extra={f.help}
-          rules={['name', 'address', 'phone'].includes(f.name) ? [{ required: true }] : []}
+          rules={[
+            ...(['name', 'address', 'phone'].includes(f.name) ? [{ required: true }] : []),
+            ...(f.link
+              ? [{
+                  validator: async (_: unknown, value?: string) => {
+                    if (value?.trim() && !deliveryUrl(value))
+                      throw new Error('Liên kết không hợp lệ, hãy dán đầy đủ đường dẫn (https://…)');
+                  },
+                }]
+              : []),
+          ]}
         >
           {f.hours ? (
             <InputNumber min={0} max={24} style={{ width: 120 }} />

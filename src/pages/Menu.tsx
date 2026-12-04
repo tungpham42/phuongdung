@@ -4,6 +4,7 @@ import { Button, Input } from "antd";
 import { useSearchParams } from "react-router-dom";
 import { CATEGORIES, Dish, formatVND } from "../data";
 import { useDishes, useShop } from "../siteData";
+import DeliveryButtons from "../components/DeliveryButtons";
 import DishImage from "../components/DishImage";
 import { useDishLightbox } from "../components/DishLightbox";
 import LoadState from "../components/LoadState";
@@ -133,12 +134,17 @@ const Menu: React.FC = () => {
             )}
           </section>
         ))}
-        {shop.phone && (
+        {(shop.phone || shop.delivery.length > 0) && (
           <div className="order">
-            <p>Muốn hỏi quán còn món không?</p>
-            <Button type="primary" className="btn-chili" size="large" icon={<PhoneOutlined />} href={shop.tel}>
-              Gọi {shop.phone}
-            </Button>
+            <p>{shop.delivery.length ? "Đặt món giao tận nơi" : "Muốn hỏi quán còn món không?"}</p>
+            <div className="actions">
+              <DeliveryButtons className="btn-line" />
+              {shop.phone && (
+                <Button type="primary" className="btn-chili" size="large" icon={<PhoneOutlined />} href={shop.tel}>
+                  Gọi {shop.phone}
+                </Button>
+              )}
+            </div>
           </div>
         )}
       </div>

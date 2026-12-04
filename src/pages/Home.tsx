@@ -11,6 +11,7 @@ import { formatVND } from "../data";
 import { AREA } from "../shop";
 import { useDishes, useOpenNow, useShop } from "../siteData";
 import Bowl, { ALL_TOPPINGS, Topping } from "../components/Bowl";
+import DeliveryButtons from "../components/DeliveryButtons";
 import DishImage from "../components/DishImage";
 import { useDishLightbox } from "../components/DishLightbox";
 import LoadState from "../components/LoadState";
@@ -106,6 +107,7 @@ const Home: React.FC = () => {
                   Gọi quán
                 </Button>
               )}
+              <DeliveryButtons className="btn-ghost" />
             </div>
           </div>
 
@@ -292,6 +294,7 @@ const Home: React.FC = () => {
               {shop.phone}
             </Button>
           )}
+          <DeliveryButtons className="btn-line" />
         </div>
         {shop.mapEmbed && (
           <iframe

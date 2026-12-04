@@ -334,7 +334,7 @@ a { color: inherit; }
   .dish .dish-pic { width: clamp(72px, 23vw, 6.5rem); }
   .dish__line { flex-direction: column; align-items: flex-start; gap: 0; }
   .dish__leader { display: none; }
-  .order .ant-btn, .order a, .visit .actions, .visit .actions .ant-btn { width: 100%; }
+  .order .actions, .order .ant-btn, .visit .actions, .visit .actions .ant-btn { width: 100%; }
 }
 @media (max-width: 420px) {
   .filters__tabs { gap: 6px; }

@@ -141,6 +141,12 @@ export const jsonLd = (pathname: string, shop: Shop, dishes: Dish[]) => {
       priceRange: `${Math.min(...prices)}–${Math.max(...prices)} VND`,
     }),
     ...(profiles.length > 0 && { sameAs: profiles }),
+    ...(shop.delivery.length > 0 && {
+      potentialAction: {
+        "@type": "OrderAction",
+        target: shop.delivery.map((d) => d.url),
+      },
+    }),
   };
 
   const graph: object[] = [

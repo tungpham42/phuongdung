@@ -8,6 +8,8 @@ export const AREA = "Phú Mỹ Hưng";
 
 export type SocialKind = "zalo" | "facebook" | "instagram" | "tiktok";
 
+export type DeliveryKind = "shopeeFood" | "grabFood";
+
 export interface Shop {
   name: string;
   address: string;
@@ -28,6 +30,8 @@ export interface Shop {
   /** Google Maps iframe source. */
   mapEmbed: string;
   socials: { kind: SocialKind; label: string; url: string }[];
+  /** Ordering pages on delivery apps; only those with a valid link saved. */
+  delivery: { kind: DeliveryKind; label: string; url: string }[];
 }
 
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -52,6 +56,21 @@ const socialUrl = (kind: SocialKind, base: string, value: string) => {
   if (/^(www\.)?[\w-]+\.(com|me|vn)\//i.test(value)) return "https://" + value;
   const handle = kind === "zalo" ? value.replace(/[^\d]/g, "") : value.replace(/^@/, "");
   return handle ? base + encodeURIComponent(handle) : "";
+};
+
+export const DELIVERY_APPS: { kind: DeliveryKind; label: string }[] = [
+  { kind: "shopeeFood", label: "ShopeeFood" },
+  { kind: "grabFood", label: "GrabFood" },
+];
+
+/**
+ * Accepts a link with or without https://. Anything else (a shop name, text
+ * copied around the link) gives "", so visitors never get a broken button.
+ */
+export const deliveryUrl = (value: unknown) => {
+  const link = text(value);
+  if (/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(link)) return link;
+  return /^([\w-]+\.)+[a-z]{2,}\/\S*$/i.test(link) ? "https://" + link : "";
 };
 
 export const buildShop = (remote: Record<string, unknown> = {}): Shop => {
@@ -96,5 +115,10 @@ export const buildShop = (remote: Record<string, unknown> = {}): Shop => {
       label,
       url: socialUrl(kind, base, text(remote[kind])),
     })).filter((s) => s.url),
+    delivery: DELIVERY_APPS.map(({ kind, label }) => ({
+      kind,
+      label,
+      url: deliveryUrl(remote[kind]),
+    })).filter((d) => d.url),
   };
 };

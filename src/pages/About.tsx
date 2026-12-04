@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 import { formatVND } from "../data";
 import { useDishes, useShop, useVnHour } from "../siteData";
 import Bowl from "../components/Bowl";
+import DeliveryButtons from "../components/DeliveryButtons";
 import DishImage from "../components/DishImage";
 import { useDishLightbox } from "../components/DishLightbox";
 import LoadState from "../components/LoadState";
@@ -321,6 +322,7 @@ const About: React.FC = () => {
                 Gọi {shop.phone}
               </Button>
             )}
+            <DeliveryButtons className="btn-ghost" />
             <Link to="/thuc-don">
               <Button
                 size="large"

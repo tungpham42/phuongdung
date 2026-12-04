@@ -7,6 +7,7 @@ import {
   MailOutlined,
   MessageOutlined,
   PhoneOutlined,
+  ShoppingOutlined,
   TikTokOutlined,
 } from "@ant-design/icons";
 import { useShop } from "../siteData";
@@ -48,6 +49,12 @@ const ContactList: React.FC = () => {
           <a href={`mailto:${shop.email}`}>{shop.email}</a>
         </li>
       )}
+      {shop.delivery.map((d) => (
+        <li key={d.kind}>
+          <ShoppingOutlined />
+          <a href={d.url} target="_blank" rel="noreferrer">{d.label}</a>
+        </li>
+      ))}
       {shop.socials.map((s) => (
         <li key={s.kind}>
           {socialIcons[s.kind]}
