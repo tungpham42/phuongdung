@@ -29,7 +29,7 @@ export const getSeo = (pathname: string, shop: Shop): Seo => {
   switch (path) {
     case "/":
       return {
-        title: `${shop.name} | Nước lèo hầm xương 8 tiếng`,
+        title: `${shop.name} | Bún bò Phú Mỹ Hưng`,
         description: `${shop.name}: tô bún cay nồng, thơm mùi sả, nước lèo hầm xương 8 tiếng.${where}${when}`,
         url,
       };
@@ -57,7 +57,11 @@ export const getSeo = (pathname: string, shop: Shop): Seo => {
 /** Every <meta> that depends on the page, as [attribute, key, content]. */
 export const metaTags = (seo: Seo, shop: Shop): [string, string, string][] => [
   ["name", "description", seo.description],
-  ["name", "robots", seo.url ? "index, follow, max-image-preview:large" : "noindex"],
+  [
+    "name",
+    "robots",
+    seo.url ? "index, follow, max-image-preview:large" : "noindex",
+  ],
   ["property", "og:type", "website"],
   ["property", "og:locale", "vi_VN"],
   ["property", "og:site_name", shop.name],
@@ -89,7 +93,9 @@ export const jsonLd = (pathname: string, shop: Shop, dishes: Dish[]) => {
 
   const prices = dishes.map((d) => d.price).filter((p) => p > 0);
   // Zalo links are a chat contact rather than a public profile.
-  const profiles = shop.socials.filter((s) => s.kind !== "zalo").map((s) => s.url);
+  const profiles = shop.socials
+    .filter((s) => s.kind !== "zalo")
+    .map((s) => s.url);
 
   const restaurant = {
     "@type": "Restaurant",
@@ -100,7 +106,11 @@ export const jsonLd = (pathname: string, shop: Shop, dishes: Dish[]) => {
     servesCuisine: ["Bún bò Huế", "Vietnamese"],
     menu: `${SITE_URL}/thuc-don`,
     ...(shop.address && {
-      address: { "@type": "PostalAddress", streetAddress: shop.address, addressCountry: "VN" },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: shop.address,
+        addressCountry: "VN",
+      },
       hasMap: shop.map,
     }),
     ...(shop.phone && { telephone: shop.phone }),
@@ -109,7 +119,15 @@ export const jsonLd = (pathname: string, shop: Shop, dishes: Dish[]) => {
       shop.closeHour !== null && {
         openingHoursSpecification: {
           "@type": "OpeningHoursSpecification",
-          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
           opens: time(shop.openHour),
           closes: time(shop.closeHour),
         },
@@ -158,7 +176,11 @@ export const jsonLd = (pathname: string, shop: Shop, dishes: Dish[]) => {
             ...(d.description && { description: d.description }),
             ...(d.image && { image: d.image }),
             ...(d.price > 0 && {
-              offers: { "@type": "Offer", price: d.price, priceCurrency: "VND" },
+              offers: {
+                "@type": "Offer",
+                price: d.price,
+                priceCurrency: "VND",
+              },
             }),
           })),
       })).filter((s) => s.hasMenuItem.length),
